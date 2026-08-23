@@ -195,7 +195,7 @@ export default function Dashboard() {
 
           {/* Score trend */}
           <div className="card" style={{ padding: '18px 22px' }}>
-            <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)', marginBottom: 4 }}>Compliance score, last 90 days</div>
+            <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)', marginBottom: 4 }}>Compliance score over time</div>
             <ScoreTrend history={scoreHistory} />
           </div>
 

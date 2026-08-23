@@ -45,14 +45,27 @@ export default function ScoreTrend({ history }: { history: ScorePoint[] }) {
   const hover = hoverIdx !== null ? { pt: pts[hoverIdx], c: coords[hoverIdx] } : null
   const first = pts[0], last = pts[pts.length - 1]
   const delta = last.score - first.score
+  // A point is recorded only on days the tracker is actually opened, so the
+  // number of points is not the number of days elapsed. Report the real span,
+  // and say how many readings it rests on when the sampling is sparse.
+  const spanDays = Math.max(
+    1,
+    Math.round((new Date(last.date + 'T00:00:00').getTime() - new Date(first.date + 'T00:00:00').getTime()) / 86400000)
+  )
+  const sparse = pts.length < spanDays
 
   return (
     <div>
       <div style={{ display: 'flex', alignItems: 'baseline', gap: 10, marginBottom: 6 }}>
         <span className="tabular" style={{ fontSize: 22, fontWeight: 700, color: 'var(--text-primary)' }}>{last.score}%</span>
         <span className="tabular" style={{ fontSize: 12, fontWeight: 600, color: delta >= 0 ? 'var(--green)' : 'var(--red-bright)' }}>
-          {delta >= 0 ? '+' : ''}{delta} pts over {pts.length} days
+          {delta >= 0 ? '+' : ''}{delta} pts over {spanDays} day{spanDays === 1 ? '' : 's'}
         </span>
+        {sparse && (
+          <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
+            {pts.length} readings
+          </span>
+        )}
       </div>
       <svg
         ref={svgRef}
@@ -61,7 +74,7 @@ export default function ScoreTrend({ history }: { history: ScorePoint[] }) {
         onMouseMove={handleMove}
         onMouseLeave={() => setHoverIdx(null)}
         role="img"
-        aria-label={`Compliance score trend: ${first.score} percent ${pts.length} days ago to ${last.score} percent today`}
+        aria-label={`Compliance score trend: ${first.score} percent ${spanDays} days ago to ${last.score} percent today, from ${pts.length} readings`}
       >
         {/* Recessive grid: quartile lines only */}
         {[25, 50, 75].map(v => {
