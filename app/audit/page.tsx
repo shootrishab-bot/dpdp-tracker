@@ -2,66 +2,87 @@
 
 import { useStore } from '@/lib/context'
 import { CATEGORY_LABELS } from '@/lib/obligations-data'
-import { Download, FileText, Shield, CheckCircle2, Clock, Circle, AlertTriangle } from 'lucide-react'
+import { Download, FileDown, CheckCircle2, Circle, AlertTriangle } from 'lucide-react'
 
-function generatePDF(data: ReturnType<typeof useStore>, CATEGORY_LABELS: Record<string, string>) {
+function buildReportHtml(data: ReturnType<typeof useStore>, CATEGORY_LABELS: Record<string, string>) {
   const { orgName, isSdf, score, complianceStats, relevantObligations, statuses, notes, assignees, rights, breaches } = data
 
   const now = new Date()
   const dateStr = now.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })
 
-  let html = `
+  const html = `
 <!DOCTYPE html>
 <html>
 <head>
 <meta charset="utf-8">
 <title>DPDP Compliance Audit Report - ${orgName}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Serif:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; font-size: 12px; color: #1a1a2e; line-height: 1.5; }
-  .page { padding: 48px; max-width: 800px; margin: 0 auto; }
-  .header { border-bottom: 2px solid #f59e0b; padding-bottom: 24px; margin-bottom: 32px; }
-  .logo { font-size: 11px; color: #666; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 12px; }
-  h1 { font-size: 26px; font-weight: 700; color: #0a0a1a; margin-bottom: 4px; }
-  .subtitle { font-size: 13px; color: #666; }
-  .meta { display: flex; gap: 24px; margin-top: 16px; }
-  .meta-item { font-size: 11px; color: #888; }
-  .meta-item strong { color: #333; display: block; font-size: 12px; }
-  .section { margin-bottom: 32px; }
-  .section-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: #f59e0b; margin-bottom: 16px; padding-bottom: 6px; border-bottom: 1px solid #e5e7eb; }
-  .score-row { display: flex; gap: 16px; margin-bottom: 24px; }
-  .score-card { flex: 1; background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 10px; padding: 16px; }
-  .score-label { font-size: 10px; color: #888; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; }
-  .score-value { font-size: 24px; font-weight: 700; }
-  .score-main { font-size: 36px; }
-  table { width: 100%; border-collapse: collapse; font-size: 11px; }
-  th { background: #f3f4f6; padding: 8px 10px; text-align: left; font-weight: 600; color: #555; font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; }
-  td { padding: 9px 10px; border-bottom: 1px solid #f0f0f0; vertical-align: top; }
+  :root {
+    --paper: #f6f5f1; --card: #ffffff; --ink: #1c1b18; --ink-soft: #57534a; --ink-faint: #8a8578;
+    --rule: #ddd9cd; --rule-strong: #1c1b18; --accent: #1c4b8f;
+    --red: #a83226; --amber: #ad6f0a; --green: #1c6b52;
+  }
+  body { font-family: 'IBM Plex Sans', -apple-system, sans-serif; font-size: 12px; color: var(--ink); line-height: 1.55; background: var(--paper); }
+  .page { padding: 52px 48px; max-width: 820px; margin: 0 auto; background: var(--paper); }
+  .header { border-bottom: 2px solid var(--rule-strong); padding-bottom: 26px; margin-bottom: 36px; }
+  .logo-row { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
+  .logo { font-size: 10.5px; color: var(--ink-faint); font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; }
+  h1 { font-family: 'IBM Plex Serif', Georgia, serif; font-size: 30px; font-weight: 600; color: var(--ink); margin-bottom: 6px; letter-spacing: -0.01em; }
+  .subtitle { font-size: 13px; color: var(--ink-soft); }
+  .meta { display: flex; gap: 32px; margin-top: 20px; flex-wrap: wrap; }
+  .meta-item { font-size: 10.5px; color: var(--ink-faint); font-family: 'IBM Plex Mono', monospace; text-transform: uppercase; letter-spacing: 0.05em; }
+  .meta-item strong { color: var(--ink); display: block; font-size: 13px; font-family: 'IBM Plex Sans', sans-serif; text-transform: none; letter-spacing: 0; margin-bottom: 2px; }
+  .section { margin-bottom: 36px; }
+  .section-title { font-family: 'IBM Plex Serif', Georgia, serif; font-size: 17px; font-weight: 600; color: var(--ink); margin-bottom: 14px; padding-bottom: 7px; border-bottom: 1px solid var(--rule); }
+  .score-row { display: flex; gap: 1px; background: var(--rule); border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; margin-bottom: 20px; }
+  .score-card { flex: 1; background: var(--card); padding: 15px 16px; }
+  .score-label { font-size: 9.5px; color: var(--ink-faint); text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 5px; }
+  .score-value { font-size: 23px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .score-main { font-size: 34px; }
+  table { width: 100%; border-collapse: collapse; font-size: 11px; background: var(--card); border: 1px solid var(--rule); border-radius: 6px; overflow: hidden; }
+  th { padding: 9px 10px; text-align: left; font-weight: 600; color: var(--ink-faint); font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.06em; border-bottom: 1.5px solid var(--rule-strong); background: var(--card); }
+  td { padding: 9px 10px; border-bottom: 1px solid var(--rule); vertical-align: top; }
   tr:last-child td { border-bottom: none; }
-  .status-done { color: #059669; font-weight: 600; }
-  .status-in_progress { color: #2563eb; font-weight: 600; }
-  .status-pending { color: #9ca3af; }
-  .status-not_applicable { color: #d1d5db; }
-  .tier-critical { color: #dc2626; font-weight: 600; }
-  .tier-high { color: #ea580c; font-weight: 600; }
-  .tier-medium { color: #d97706; }
-  .tier-low { color: #16a34a; }
-  .badge { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: 10px; font-weight: 600; }
-  .badge-sdf { background: #f3e8ff; color: #7c3aed; }
-  .badge-std { background: #f0fdf4; color: #16a34a; }
-  .footer { margin-top: 48px; padding-top: 16px; border-top: 1px solid #e5e7eb; font-size: 10px; color: #9ca3af; display: flex; justify-content: space-between; }
-  .alert { background: #fef9c3; border: 1px solid #fde68a; border-radius: 8px; padding: 12px 16px; margin-bottom: 20px; font-size: 11px; color: #92400e; }
-  .cat-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #f0f0f0; }
+  .status-done { color: var(--green); font-weight: 600; }
+  .status-in_progress { color: var(--accent); font-weight: 600; }
+  .status-pending { color: var(--ink-faint); }
+  .status-not_applicable { color: var(--ink-faint); }
+  .tier-critical { color: var(--red); font-weight: 600; }
+  .tier-high { color: var(--amber); font-weight: 600; }
+  .tier-medium { color: var(--amber); }
+  .tier-low { color: var(--green); }
+  .footer { margin-top: 52px; padding-top: 16px; border-top: 2px solid var(--rule-strong); font-size: 10px; color: var(--ink-faint); display: flex; justify-content: space-between; gap: 20px; }
+  .alert { background: #f8e8e5; border: 1px solid #edc9c2; border-left: 3px solid var(--red); border-radius: 4px; padding: 12px 16px; margin-bottom: 20px; font-size: 11.5px; color: var(--red); font-weight: 500; }
+  .cat-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--rule); }
   .cat-row:last-child { border-bottom: none; }
-  .progress { height: 4px; background: #e5e7eb; border-radius: 2px; margin-top: 4px; overflow: hidden; }
-  .progress-fill { height: 100%; background: #f59e0b; border-radius: 2px; }
-  @media print { body { -webkit-print-color-adjust: exact; print-color-adjust: exact; } }
+  .progress { height: 4px; background: var(--rule); border-radius: 2px; margin-top: 5px; overflow: hidden; }
+  .progress-fill { height: 100%; background: var(--accent); border-radius: 2px; }
+  .num { font-family: 'IBM Plex Mono', monospace; font-variant-numeric: tabular-nums; }
+  @page { size: A4; margin: 14mm 12mm; }
+  @media print {
+    body { -webkit-print-color-adjust: exact; print-color-adjust: exact; background: #fff; }
+    .page { padding: 0; max-width: none; background: #fff; }
+    .header { break-after: avoid; }
+    .section-title { break-after: avoid; }
+    .score-row, .cat-row, .alert { break-inside: avoid; }
+    tr, .meta-item { break-inside: avoid; }
+    thead { display: table-header-group; }
+    tfoot { display: table-footer-group; }
+    .footer { break-before: avoid; }
+  }
 </style>
 </head>
 <body>
 <div class="page">
   <div class="header">
-    <div class="logo">DPDP Compliance Tracker</div>
+    <div class="logo-row">
+      <svg width="22" height="22" viewBox="0 0 32 32" fill="none"><rect width="32" height="32" rx="7" fill="#1c4b8f"/><path d="M16 3L5 7.5V15.5C5 21.8 9.8 27.6 16 29C22.2 27.6 27 21.8 27 15.5V7.5L16 3Z" fill="#163c73" stroke="#dce7f5" stroke-width="1.4"/><path d="M11.5 9.5H20.5L16.6 14.4H15.4L11.5 9.5Z" fill="#dce7f5"/><path d="M11.5 22.5H20.5L16.6 17.6H15.4L11.5 22.5Z" fill="#aec9ec" fill-opacity="0.85"/><rect x="11" y="8.5" width="10" height="1.2" rx="0.6" fill="#dce7f5"/><rect x="11" y="22.3" width="10" height="1.2" rx="0.6" fill="#dce7f5"/><circle cx="16" cy="16" r="1.1" fill="#ffffff"/></svg>
+      <div class="logo">Trackr · DPDP Compliance Report</div>
+    </div>
     <h1>${orgName}</h1>
     <div class="subtitle">Digital Personal Data Protection Act 2023 &amp; Rules 2025 - Compliance Audit Report</div>
     <div class="meta">
@@ -77,24 +98,24 @@ function generatePDF(data: ReturnType<typeof useStore>, CATEGORY_LABELS: Record<
     <div class="score-row">
       <div class="score-card">
         <div class="score-label">Overall compliance score</div>
-        <div class="score-value score-main" style="color: ${score >= 80 ? '#059669' : score >= 50 ? '#d97706' : '#dc2626'}">${score}%</div>
+        <div class="score-value score-main num" style="color: ${score >= 80 ? 'var(--green)' : score >= 50 ? 'var(--amber)' : 'var(--red)'}">${score}%</div>
       </div>
       <div class="score-card">
         <div class="score-label">Completed</div>
-        <div class="score-value" style="color:#059669">${complianceStats.done}</div>
+        <div class="score-value num" style="color:var(--green)">${complianceStats.done}</div>
       </div>
       <div class="score-card">
         <div class="score-label">In progress</div>
-        <div class="score-value" style="color:#2563eb">${complianceStats.in_progress}</div>
+        <div class="score-value num" style="color:var(--accent)">${complianceStats.in_progress}</div>
       </div>
       <div class="score-card">
-        <div class="score-label">Pending</div>
-        <div class="score-value" style="color:#dc2626">${complianceStats.pending}</div>
+        <div class="score-label">Not started</div>
+        <div class="score-value num" style="color:var(--red)">${complianceStats.pending}</div>
       </div>
     </div>
     ${complianceStats.critical_pending > 0 ? `
     <div class="alert">
-      ⚠ ${complianceStats.critical_pending} critical obligation${complianceStats.critical_pending > 1 ? 's' : ''} with up to ₹250 crore penalty exposure remain${complianceStats.critical_pending === 1 ? 's' : ''} unaddressed.
+      ${complianceStats.critical_pending} critical obligation${complianceStats.critical_pending > 1 ? 's' : ''} with up to ₹250 crore penalty exposure remain${complianceStats.critical_pending === 1 ? 's' : ''} unaddressed.
     </div>` : ''}
   </div>
 
@@ -111,10 +132,10 @@ function generatePDF(data: ReturnType<typeof useStore>, CATEGORY_LABELS: Record<
         return `
         <div class="cat-row">
           <div style="flex:1">
-            <div style="font-size:11px;color:#333;font-weight:500">${CATEGORY_LABELS[cat] ?? cat}</div>
-            <div class="progress"><div class="progress-fill" style="width:${pct}%;background:${pct===100?'#059669':'#f59e0b'}"></div></div>
+            <div style="font-size:11px;color:var(--ink);font-weight:500">${CATEGORY_LABELS[cat] ?? cat}</div>
+            <div class="progress"><div class="progress-fill" style="width:${pct}%;background:${pct===100?'var(--green)':'var(--accent)'}"></div></div>
           </div>
-          <div style="margin-left:16px;font-size:11px;color:#666;white-space:nowrap">${done}/${total} (${pct}%)</div>
+          <div class="num" style="margin-left:16px;font-size:11px;color:var(--ink-soft);white-space:nowrap">${done}/${total} (${pct}%)</div>
         </div>`
       }).join('')}
     </div>
@@ -129,12 +150,12 @@ function generatePDF(data: ReturnType<typeof useStore>, CATEGORY_LABELS: Record<
           const status = statuses[o.id] ?? 'pending'
           const statusLabel = { done: 'Done', in_progress: 'In progress', pending: 'Pending', not_applicable: 'N/A' }[status]
           return `<tr>
-            <td style="max-width:240px">${o.title}${notes[o.id] ? `<div style="color:#9ca3af;font-size:10px;margin-top:2px">${notes[o.id]}</div>` : ''}</td>
-            <td style="white-space:nowrap;color:#666">${o.section_reference}</td>
+            <td style="max-width:240px">${o.title}${notes[o.id] ? `<div style="color:var(--ink-faint);font-size:10px;margin-top:2px">${notes[o.id]}</div>` : ''}</td>
+            <td style="white-space:nowrap;color:var(--ink-soft)">${o.section_reference}</td>
             <td class="tier-${o.penalty_tier}">${o.penalty_tier.charAt(0).toUpperCase() + o.penalty_tier.slice(1)}</td>
-            <td style="color:#666">${o.phase === 2 ? 'Phase 2 · 13 Nov 2026' : o.phase === 3 ? 'Phase 3 · 13 May 2027' : 'Phase 4 · SDF notification'}</td>
+            <td style="color:var(--ink-soft)">${o.phase === 2 ? 'Phase 2 · 13 Nov 2026' : o.phase === 3 ? 'Phase 3 · 13 May 2027' : 'Phase 4 · SDF notification'}</td>
             <td class="status-${status}">${statusLabel}</td>
-            <td style="color:#666">${assignees[o.id] ?? ''}</td>
+            <td style="color:var(--ink-soft)">${assignees[o.id] ?? ''}</td>
           </tr>`
         }).join('')}
       </tbody>
@@ -145,13 +166,13 @@ function generatePDF(data: ReturnType<typeof useStore>, CATEGORY_LABELS: Record<
   <div class="section">
     <div class="section-title">Data Principal rights requests</div>
     <table>
-      <thead><tr><th>Principal</th><th>Type</th><th>Received</th><th>Deadline</th><th>Status</th></tr></thead>
+      <thead><tr><th>Principal</th><th>Type</th><th>Received</th><th>Responded</th><th>Status</th></tr></thead>
       <tbody>
         ${rights.map(r => `<tr>
-          <td>${r.principal_name}${r.principal_email ? `<div style="color:#9ca3af;font-size:10px">${r.principal_email}</div>` : ''}</td>
+          <td>${r.principal_name}${r.principal_email ? `<div style="color:var(--ink-faint);font-size:10px">${r.principal_email}</div>` : ''}</td>
           <td>${r.type}</td>
           <td>${r.date_received}</td>
-          <td style="color:${r.date_responded ? new Date(r.date_responded) : new Date() < new Date() && r.status !== 'responded' && r.status !== 'closed' ? '#dc2626' : '#333'}">${r.date_responded}</td>
+          <td style="color:${r.date_responded ? 'var(--ink)' : 'var(--red)'}">${r.date_responded ?? 'Open'}</td>
           <td>${r.status}</td>
         </tr>`).join('')}
       </tbody>
@@ -165,9 +186,9 @@ function generatePDF(data: ReturnType<typeof useStore>, CATEGORY_LABELS: Record<
       <thead><tr><th>Incident</th><th>Discovered</th><th>Board notified</th><th>Status</th></tr></thead>
       <tbody>
         ${breaches.map(b => `<tr>
-          <td>${b.title}${b.description ? `<div style="color:#9ca3af;font-size:10px">${b.description}</div>` : ''}</td>
+          <td>${b.title}${b.description ? `<div style="color:var(--ink-faint);font-size:10px">${b.description}</div>` : ''}</td>
           <td>${b.date_discovered}</td>
-          <td style="color:${!b.date_notified_board_detailed ? '#dc2626' : '#059669'}">${b.date_notified_board_detailed ?? 'Not yet notified'}</td>
+          <td style="color:${!b.date_notified_board_detailed ? 'var(--red)' : 'var(--green)'}">${b.date_notified_board_detailed ?? 'Not yet notified'}</td>
           <td>${b.status}</td>
         </tr>`).join('')}
       </tbody>
@@ -175,18 +196,59 @@ function generatePDF(data: ReturnType<typeof useStore>, CATEGORY_LABELS: Record<
   </div>` : ''}
 
   <div class="footer">
-    <span>Generated by DPDP Compliance Tracker · ${dateStr}</span>
+    <span>Generated by Trackr, the DPDP compliance tracker · ${dateStr}</span>
     <span>This report is for internal compliance purposes only and does not constitute legal advice.</span>
   </div>
 </div>
 </body>
 </html>`
 
+  return { html, filename: `DPDP-Audit-${orgName.replace(/\s+/g, '-')}-${now.toISOString().split('T')[0]}` }
+}
+
+// Renders the report in an offscreen iframe and opens the browser's print
+// dialog on it, where "Save as PDF" produces a crisp, text-selectable PDF.
+// (Rasterising to PDF in-page would blur the type on a legal document.)
+function printReportAsPdf(data: ReturnType<typeof useStore>, labels: Record<string, string>) {
+  const { html, filename } = buildReportHtml(data, labels)
+  const prev = document.getElementById('trackr-print-frame')
+  if (prev) prev.remove()
+
+  const frame = document.createElement('iframe')
+  frame.id = 'trackr-print-frame'
+  frame.setAttribute('aria-hidden', 'true')
+  frame.style.cssText = 'position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden'
+  document.body.appendChild(frame)
+
+  const doc = frame.contentDocument
+  if (!doc) return
+  doc.open()
+  // The document title becomes the default PDF filename in most browsers.
+  doc.write(html.replace(/<title>[^<]*<\/title>/, `<title>${filename}</title>`))
+  doc.close()
+
+  const fire = () => {
+    try {
+      frame.contentWindow?.focus()
+      frame.contentWindow?.print()
+    } finally {
+      // Leave the frame long enough for the dialog to read from it.
+      setTimeout(() => frame.remove(), 60000)
+    }
+  }
+  // Wait for webfonts so the PDF matches the on-screen report.
+  const fonts = (frame.contentDocument as Document & { fonts?: FontFaceSet }).fonts
+  if (fonts?.ready) fonts.ready.then(() => setTimeout(fire, 120)).catch(() => setTimeout(fire, 600))
+  else setTimeout(fire, 600)
+}
+
+function downloadReportHtml(data: ReturnType<typeof useStore>, labels: Record<string, string>) {
+  const { html, filename } = buildReportHtml(data, labels)
   const blob = new Blob([html], { type: 'text/html' })
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
   a.href = url
-  a.download = `DPDP-Audit-${orgName.replace(/\s+/g, '-')}-${now.toISOString().split('T')[0]}.html`
+  a.download = `${filename}.html`
   a.click()
   URL.revokeObjectURL(url)
 }
@@ -232,7 +294,7 @@ export default function AuditPage() {
         <div className="card" style={{ padding: 20, marginBottom: 24, borderColor: 'var(--red-border)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 14 }}>
             <AlertTriangle size={14} color="var(--red)" />
-            <span style={{ fontSize: 13, fontWeight: 600, color: '#fca5a5' }}>Items that will be flagged in the report</span>
+            <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--red-bright)' }}>Items that will be flagged in the report</span>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             {criticalPending.length > 0 && (
@@ -275,18 +337,26 @@ export default function AuditPage() {
         ))}
       </div>
 
-      <div style={{ display: 'flex', gap: 12 }}>
+      <div style={{ display: 'flex', gap: 10, alignItems: 'center', flexWrap: 'wrap' }}>
         <button
           className="btn-primary"
-          onClick={() => generatePDF(store, CATEGORY_LABELS)}
+          onClick={() => printReportAsPdf(store, CATEGORY_LABELS)}
           style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 24px', fontSize: 14 }}
         >
-          <Download size={15} />
-          Export compliance report
+          <FileDown size={15} />
+          Download PDF
         </button>
-        <div style={{ fontSize: 12, color: 'var(--text-muted)', display: 'flex', alignItems: 'center' }}>
-          Exports as an HTML file - open in browser and print to PDF
-        </div>
+        <button
+          className="btn-ghost"
+          onClick={() => downloadReportHtml(store, CATEGORY_LABELS)}
+          style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 18px', fontSize: 13 }}
+        >
+          <Download size={14} />
+          Download HTML
+        </button>
+        <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
+          The PDF opens your print dialog. Choose &ldquo;Save as PDF&rdquo; as the destination.
+        </span>
       </div>
     </div>
   )

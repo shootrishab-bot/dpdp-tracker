@@ -1,6 +1,12 @@
 'use client'
 
 import { useState } from 'react'
+import { OBLIGATIONS, CATEGORY_LABELS } from '@/lib/obligations-data'
+import {
+  LayoutDashboard, ListChecks, Timer, CalendarDays, ShieldAlert,
+  Users, AlertTriangle, Shield, FileText, Settings as SettingsIcon,
+  Siren, Info, CheckCircle2,
+} from 'lucide-react'
 
 const sections = [
   { id: 'intro', label: 'Introduction' },
@@ -23,17 +29,17 @@ type BadgeType = 'critical' | 'high' | 'medium' | 'amber' | 'green' | 'blue' | '
 
 function Badge({ type, children }: { type: BadgeType; children: string }) {
   const styles: Record<BadgeType, { bg: string; color: string; border: string }> = {
-    critical: { bg: 'var(--red-bg)', color: '#fca5a5', border: 'var(--red-border)' },
-    high: { bg: '#1a0d00', color: '#fdba74', border: '#2a1500' },
-    medium: { bg: '#1a1200', color: '#fde68a', border: '#2a1f00' },
+    critical: { bg: 'var(--red-bg)', color: 'var(--red-bright)', border: 'var(--red-border)' },
+    high: { bg: 'var(--amber-bg)', color: 'var(--amber-bright)', border: 'var(--amber-border)' },
+    medium: { bg: 'var(--amber-bg)', color: 'var(--amber-bright)', border: 'var(--amber-border)' },
     amber: { bg: 'var(--amber-bg)', color: 'var(--amber-bright)', border: 'var(--amber-border)' },
-    green: { bg: 'var(--green-bg)', color: '#6ee7b7', border: 'var(--green-border)' },
-    blue: { bg: 'var(--blue-bg)', color: '#93c5fd', border: '#0a1a2a' },
-    purple: { bg: 'var(--purple-bg)', color: '#d8b4fe', border: 'var(--purple-border)' },
-    '18m': { bg: 'var(--blue-bg)', color: '#93c5fd', border: '#0a1a2a' },
+    green: { bg: 'var(--green-bg)', color: 'var(--green)', border: 'var(--green-border)' },
+    blue: { bg: 'var(--blue-bg)', color: 'var(--blue-bright)', border: 'var(--blue-border)' },
+    purple: { bg: 'var(--purple-bg)', color: 'var(--purple-bright)', border: 'var(--purple-border)' },
+    '18m': { bg: 'var(--blue-bg)', color: 'var(--blue-bright)', border: 'var(--blue-border)' },
     '1yr': { bg: 'var(--amber-bg)', color: 'var(--amber-bright)', border: 'var(--amber-border)' },
-    immediate: { bg: 'var(--green-bg)', color: '#6ee7b7', border: 'var(--green-border)' },
-    'sdf-notif': { bg: 'var(--purple-bg)', color: '#d8b4fe', border: 'var(--purple-border)' },
+    immediate: { bg: 'var(--green-bg)', color: 'var(--green)', border: 'var(--green-border)' },
+    'sdf-notif': { bg: 'var(--purple-bg)', color: 'var(--purple-bright)', border: 'var(--purple-border)' },
   }
   const s = styles[type]
   return (
@@ -43,11 +49,11 @@ function Badge({ type, children }: { type: BadgeType; children: string }) {
   )
 }
 
-function ObCard({ title, ref_, commencement, penalty, sdf, children }: {
-  title: string; ref_: string; commencement: BadgeType; penalty: BadgeType; sdf?: boolean; children: string
+function ObCard({ title, ref_, penalty, sdf, children }: {
+  title: string; ref_: string; commencement?: BadgeType; penalty: BadgeType; sdf?: boolean; children: string
 }) {
   return (
-    <div style={{ background: 'var(--bg-surface)', border: '1px solid var(--border)', borderRadius: 10, padding: '14px 18px', marginBottom: 10 }}>
+    <div style={{ background: 'var(--bg-surface)', border: '1px solid var(--border)', borderRadius: 14, padding: '14px 18px', marginBottom: 10 }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, marginBottom: 8 }}>
         <div>
           <p style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)', marginBottom: 4 }}>{title}</p>
@@ -66,7 +72,7 @@ function ObCard({ title, ref_, commencement, penalty, sdf, children }: {
 function Section({ id, eyebrow, title, children }: { id: string; eyebrow: string; title: string; children: React.ReactNode }) {
   return (
     <section id={id} style={{ marginBottom: 56, scrollMarginTop: 24 }}>
-      <p style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--amber)', marginBottom: 6 }}>{eyebrow}</p>
+      <p style={{ fontSize: 10, fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.1em', color: 'var(--teal-bright)', marginBottom: 6 }}>{eyebrow}</p>
       <h2 style={{ fontSize: 20, fontWeight: 600, color: 'var(--text-primary)', marginBottom: 14, letterSpacing: '-0.01em' }}>{title}</h2>
       {children}
     </section>
@@ -75,27 +81,22 @@ function Section({ id, eyebrow, title, children }: { id: string; eyebrow: string
 
 function Callout({ type, children }: { type: 'amber' | 'red' | 'blue' | 'green'; children: React.ReactNode }) {
   const colors = {
-    amber: { bg: 'var(--amber-bg)', border: 'var(--amber-border)', color: 'var(--amber-bright)', icon: '⚠' },
-    red: { bg: 'var(--red-bg)', border: 'var(--red-border)', color: '#fca5a5', icon: '🚨' },
-    blue: { bg: 'var(--blue-bg)', border: '#0a1a2a', color: '#93c5fd', icon: 'ℹ' },
-    green: { bg: 'var(--green-bg)', border: 'var(--green-border)', color: '#6ee7b7', icon: '✓' },
+    amber: { bg: 'var(--amber-bg)', border: 'var(--amber-border)', color: 'var(--amber-bright)', Icon: AlertTriangle },
+    red: { bg: 'var(--red-bg)', border: 'var(--red-border)', color: 'var(--red-bright)', Icon: Siren },
+    blue: { bg: 'var(--blue-bg)', border: 'var(--blue-border)', color: 'var(--blue-bright)', Icon: Info },
+    green: { bg: 'var(--green-bg)', border: 'var(--green-border)', color: 'var(--green)', Icon: CheckCircle2 },
   }[type]
   return (
-    <div style={{ background: colors.bg, border: `1px solid ${colors.border}`, borderRadius: 10, padding: '12px 16px', marginBottom: 16, display: 'flex', gap: 10, fontSize: 13, lineHeight: 1.7, color: colors.color }}>
-      <span style={{ flexShrink: 0 }}>{colors.icon}</span>
+    <div style={{ background: colors.bg, border: `1px solid ${colors.border}`, borderRadius: 14, padding: '12px 16px', marginBottom: 16, display: 'flex', gap: 10, fontSize: 13, lineHeight: 1.7, color: colors.color }}>
+      <colors.Icon size={15} style={{ flexShrink: 0, marginTop: 1 }} />
       <div>{children}</div>
     </div>
   )
 }
 
-function Def({ term, children }: { term: string; children: string }) {
-  return (
-    <div style={{ display: 'grid', gridTemplateColumns: '180px 1fr', gap: 14, padding: '11px 0', borderBottom: '1px solid var(--border)' }}>
-      <span style={{ fontSize: 12, fontWeight: 600, color: 'var(--amber-bright)', paddingTop: 2 }}>{term}</span>
-      <span style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.75 }}>{children}</span>
-    </div>
-  )
-}
+const STANDARD_COUNT = OBLIGATIONS.filter(o => !o.applies_to_sdf_only).length
+const TOTAL_COUNT = OBLIGATIONS.length
+const CATEGORY_COUNT = Object.keys(CATEGORY_LABELS).length
 
 export default function AboutPage() {
   const [activeSection, setActiveSection] = useState('intro')
@@ -111,9 +112,9 @@ export default function AboutPage() {
             href={`#${s.id}`}
             onClick={() => setActiveSection(s.id)}
             style={{
-              display: 'block', padding: '6px 10px', borderRadius: 7, fontSize: 12, textDecoration: 'none', marginBottom: 1,
-              color: activeSection === s.id ? 'var(--amber-bright)' : 'var(--text-secondary)',
-              background: activeSection === s.id ? 'var(--amber-bg)' : 'transparent',
+              display: 'block', padding: '6px 10px', borderRadius: 8, fontSize: 12, textDecoration: 'none', marginBottom: 1,
+              color: activeSection === s.id ? 'var(--teal-bright)' : 'var(--text-secondary)',
+              background: activeSection === s.id ? 'var(--teal-bg)' : 'transparent',
             }}
           >
             {s.label}
@@ -134,7 +135,7 @@ export default function AboutPage() {
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <Badge type="amber">DPDP Act 2023 (No. 22 of 2023)</Badge>
             <Badge type="blue">DPDP Rules 2025 (G.S.R. 846(E))</Badge>
-            <Badge type="green">20 obligations · 8 categories</Badge>
+            <Badge type="green">{`${STANDARD_COUNT} obligations · ${CATEGORY_COUNT} categories`}</Badge>
           </div>
         </Section>
 
@@ -142,7 +143,7 @@ export default function AboutPage() {
           <Callout type="amber">
             <strong>Gazette date: 13 November 2025.</strong> MeitY issued both the DPDP Rules 2025 and a separate Enforcement Notification on 13 November 2025, bringing specific Act provisions into force on a phased schedule under Section 1(2). There is no separate pending Act commencement.
           </Callout>
-          <div style={{ background: 'var(--bg-surface)', border: '1px solid var(--border)', borderRadius: 10, overflow: 'hidden', marginBottom: 16 }}>
+          <div style={{ background: 'var(--bg-surface)', border: '1px solid var(--border)', borderRadius: 14, overflow: 'hidden', marginBottom: 16 }}>
             {[
               { phase: 'Phase 1 · 13 November 2025', badge: 'immediate' as BadgeType, badge_label: 'Already in force', what: 'Act ss. 2, 18-26, 38, 44(1)&(3) · Rules 1, 2, 17-21', desc: 'Definitions, Board constitution and appointment, salary terms, meetings procedure, amendments to TRAI Act and RTI Act. Board constituted with four members in the NCR. No substantive Data Fiduciary obligations.' },
               { phase: 'Phase 2 · 13 November 2026', badge: '1yr' as BadgeType, badge_label: '13 Nov 2026', what: 'Act s. 6(9) · Rule 4 · First Schedule', desc: 'Consent Manager registration and obligations only. Board inquiry powers for Consent Manager breaches (Act s. 27(1)(d)).' },
@@ -194,13 +195,13 @@ export default function AboutPage() {
 
         <Section id="children" eyebrow="Section 9 · Rules 10-12 · Fourth Schedule · Phase 3" title="Children's data obligations">
           <Callout type="red">
-            <strong>Separate ₹200 crore penalty row.</strong> Schedule 2, item 3 imposes up to ₹200 crore specifically for breach of Section 9. This is not subsumed in the general "any other provision" row.
+            <strong>Separate ₹200 crore penalty row.</strong> Schedule 2, item 3 imposes up to ₹200 crore specifically for breach of Section 9. This is not subsumed in the general &ldquo;any other provision&rdquo; row.
           </Callout>
           <ObCard title="Obtain verifiable parental consent before processing children's personal data" ref_="Section 9(1) · Rule 10 · Rule 11" commencement="18m" penalty="critical">
             Before processing personal data of a child (under 18) or a person with disability with a lawful guardian, the Data Fiduciary must obtain verifiable parental/guardian consent. Rule 10 requires verifying the parent is an identifiable adult by reference to held identity details, voluntarily provided details, or a virtual token from an authorised entity or Digital Locker.
           </ObCard>
           <ObCard title="Do not process children's data detrimentally or track and target children" ref_="Section 9(2), Section 9(3) · Rule 12 · Fourth Schedule" commencement="18m" penalty="critical">
-            Section 9(2) prohibits processing likely to cause detrimental effect on a child's well-being. Section 9(3) prohibits behavioural tracking and targeted advertising directed at children - regardless of whether parental consent was obtained. Exemptions in Rule 12 and Fourth Schedule cover healthcare providers, educational institutions, crèches, transport operators for safety purposes, and specified government functions.
+            Section 9(2) prohibits processing likely to cause detrimental effect on a child&apos;s well-being. Section 9(3) prohibits behavioural tracking and targeted advertising directed at children - regardless of whether parental consent was obtained. Exemptions in Rule 12 and Fourth Schedule cover healthcare providers, educational institutions, crèches, transport operators for safety purposes, and specified government functions.
           </ObCard>
         </Section>
 
@@ -225,7 +226,7 @@ export default function AboutPage() {
             Erase on consent withdrawal or when purpose is no longer served, whichever is earlier. Rule 8 requires minimum 1-year retention of processing logs. Large e-commerce, gaming, and social media platforms (2 crore+ or 50 lakh+ users) must erase data after 3 years of inactivity under the Third Schedule. 48-hour advance notice to the Data Principal before inactivity-triggered erasure - Rule 8(2).
           </ObCard>
           <ObCard title="Publish business contact information of DPO or authorised person" ref_="Section 8(9) · Rule 9" commencement="18m" penalty="medium">
-            Must be prominently published on the website or app and included in every response to a Data Principal's communication for exercise of rights - Rule 9.
+            Must be prominently published on the website or app and included in every response to a Data Principal&apos;s communication for exercise of rights - Rule 9.
           </ObCard>
           <ObCard title="Establish an effective grievance redressal mechanism" ref_="Section 8(10) · Section 13 · Rule 14(3)" commencement="18m" penalty="medium">
             Must respond to grievances within a maximum of 90 days - Rule 14(3). The Data Principal must exhaust this before approaching the Board - Section 13(3).
@@ -296,7 +297,7 @@ export default function AboutPage() {
           <Callout type="amber">
             All amounts are statutory maxima per instance. The Board determines actual penalties after adjudication considering the Section 33(2) factors: nature, gravity and duration; type of data; repetitiveness; gain or loss avoidance; mitigative action; proportionality; likely impact. Sums credited to the Consolidated Fund of India - Section 34.
           </Callout>
-          <div style={{ background: 'var(--bg-surface)', border: '1px solid var(--border)', borderRadius: 10, overflow: 'hidden', marginBottom: 16 }}>
+          <div style={{ background: 'var(--bg-surface)', border: '1px solid var(--border)', borderRadius: 14, overflow: 'hidden', marginBottom: 16 }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
               <thead>
                 <tr style={{ background: 'var(--bg-elevated)' }}>
@@ -307,13 +308,13 @@ export default function AboutPage() {
               </thead>
               <tbody>
                 {[
-                  { item: '1', breach: 'Failure to take reasonable security safeguards - Section 8(5)', penalty: 'Up to ₹250 crore', color: '#fca5a5' },
-                  { item: '2', breach: 'Failure to notify Board or Data Principals of a breach - Section 8(6)', penalty: 'Up to ₹200 crore', color: '#fca5a5' },
-                  { item: '3', breach: 'Breach of children\'s data obligations - Section 9', penalty: 'Up to ₹200 crore', color: '#fca5a5' },
-                  { item: '4', breach: 'Breach of SDF additional obligations - Section 10', penalty: 'Up to ₹150 crore', color: '#fdba74' },
-                  { item: '5', breach: 'Breach of Data Principal duties - Section 15', penalty: 'Up to ₹10,000', color: '#fde68a' },
+                  { item: '1', breach: 'Failure to take reasonable security safeguards - Section 8(5)', penalty: 'Up to ₹250 crore', color: 'var(--red-bright)' },
+                  { item: '2', breach: 'Failure to notify Board or Data Principals of a breach - Section 8(6)', penalty: 'Up to ₹200 crore', color: 'var(--red-bright)' },
+                  { item: '3', breach: 'Breach of children\'s data obligations - Section 9', penalty: 'Up to ₹200 crore', color: 'var(--red-bright)' },
+                  { item: '4', breach: 'Breach of SDF additional obligations - Section 10', penalty: 'Up to ₹150 crore', color: 'var(--amber-bright)' },
+                  { item: '5', breach: 'Breach of Data Principal duties - Section 15', penalty: 'Up to ₹10,000', color: 'var(--amber-bright)' },
                   { item: '6', breach: 'Breach of voluntary undertaking - Section 32', penalty: 'Up to the applicable amount', color: 'var(--text-secondary)' },
-                  { item: '7', breach: 'Breach of any other provision of the Act or Rules', penalty: 'Up to ₹50 crore', color: '#fde68a' },
+                  { item: '7', breach: 'Breach of any other provision of the Act or Rules', penalty: 'Up to ₹50 crore', color: 'var(--amber-bright)' },
                 ].map((row, i, arr) => (
                   <tr key={row.item}>
                     <td style={{ padding: '11px 14px', color: 'var(--text-muted)', borderBottom: i < arr.length - 1 ? '1px solid var(--border)' : 'none', verticalAlign: 'top' }}>{row.item}</td>
@@ -328,22 +329,24 @@ export default function AboutPage() {
 
         <Section id="tracker-guide" eyebrow="Feature guide" title="Page-by-page guide">
           {[
-            { icon: '📊', path: '/', title: 'Dashboard', body: 'Compliance score, critical obligations alert, category breakdown, phase rings, commencement countdown, open rights requests, active breach entries, and quick actions. Score formula: (Done + N/A) ÷ Total × 100.' },
-            { icon: '✅', path: '/obligations', title: 'Obligations', body: 'Full register of 20 obligations (up to 24 if SDF). Filter by status, category, penalty tier, or search. Click to expand - add assignee, notes, and update status. Use N/A only if the obligation genuinely does not apply.' },
-            { icon: '⏱', path: '/commencement', title: 'Commencement timers', body: 'Live flip-clock countdowns to 13 November 2026 (Consent Manager) and 13 May 2027 (all substantive obligations). Obligations grouped by commencement date with days remaining per pending obligation.' },
-            { icon: '📅', path: '/timeline', title: 'Timeline', body: 'Obligations in two phases: Phase 1 (general obligations, 13 May 2027) and Phase 2 (SDF obligations, on SDF designation notification). Per-phase completion percentage and obligation status list.' },
-            { icon: '🛡', path: '/risk', title: 'Risk & Penalties', body: 'Unaddressed obligations grouped by penalty tier. Disappears from view once marked Done or N/A. Use to brief senior management or triage remediation effort.' },
-            { icon: '👤', path: '/rights', title: 'Rights Requests', body: 'Log Data Principal requests (access, correction, erasure, nomination, grievance). Records date received and date responded. Days-open counter shown for unresolved requests. No fabricated deadline applied.' },
-            { icon: '🚨', path: '/breaches', title: 'Breach Log', body: 'Two-stage Board notification tracker per Rule 7: preliminary (without delay) and detailed (within 72 hours). Flags detailed report if over 72 hours elapsed since awareness. Tracks Data Principal notification separately.' },
-            { icon: '🔍', path: '/sdf', title: 'SDF Assessment', body: 'Six questions mapping exactly to Section 10(1)(a)-(f) factors. Preliminary self-assessment only - SDF designation requires a gazette notification. Answering yes to any factor enables SDF obligations in the tracker.' },
-            { icon: '📄', path: '/audit', title: 'Audit Export', body: 'Full compliance report: executive summary, obligations register with assignees and notes, category breakdown, rights log, breach log. Download as HTML, print to PDF in Chrome with Ctrl+P.' },
-            { icon: '⚙️', path: '/settings', title: 'Settings', body: 'Rename the active client, toggle SDF status, manage clients. All data is stored in browser localStorage keyed by client ID. Clearing browser data clears the tracker.' },
+            { icon: LayoutDashboard, path: '/dashboard', title: 'Dashboard', body: 'Compliance score, critical obligations alert, category breakdown, phase rings, commencement countdown, open rights requests, active breach entries, and quick actions. Score formula: (Done + N/A) ÷ Total × 100.' },
+            { icon: ListChecks, path: '/obligations', title: 'Obligations', body: `Full register of ${STANDARD_COUNT} obligations (up to ${TOTAL_COUNT} if SDF). Filter by status, category, penalty tier, or search. Click to expand - add assignee, notes, and update status. Use N/A only if the obligation genuinely does not apply.` },
+            { icon: Timer, path: '/commencement', title: 'Commencement timers', body: 'Live flip-clock countdowns to 13 November 2026 (Consent Manager) and 13 May 2027 (all substantive obligations). Obligations grouped by commencement date with days remaining per pending obligation.' },
+            { icon: CalendarDays, path: '/timeline', title: 'Timeline', body: 'Statutory milestones in sequence: Phase 1 (Board constitution, already in force), Phase 2 (Consent Manager registration, 13 November 2026), Phase 3 (all substantive obligations, 13 May 2027), and Phase 4 (SDF-specific obligations, on designation notification). Per-phase completion percentage and obligation status list.' },
+            { icon: ShieldAlert, path: '/risk', title: 'Risk & Penalties', body: 'Unaddressed obligations grouped by penalty tier. Disappears from view once marked Done or N/A. Use to brief senior management or triage remediation effort.' },
+            { icon: Users, path: '/rights', title: 'Rights Requests', body: 'Log Data Principal requests (access, correction, erasure, nomination, grievance). Records date received and date responded. Days-open counter shown for unresolved requests. No fabricated deadline applied.' },
+            { icon: AlertTriangle, path: '/breaches', title: 'Breach Log', body: 'Two-stage Board notification tracker per Rule 7: preliminary (without delay) and detailed (within 72 hours). Flags detailed report if over 72 hours elapsed since awareness. Tracks Data Principal notification separately.' },
+            { icon: Shield, path: '/sdf', title: 'SDF Assessment', body: 'Six questions mapping exactly to Section 10(1)(a)-(f) factors. Preliminary self-assessment only - SDF designation requires a gazette notification. Answering yes to any factor enables SDF obligations in the tracker.' },
+            { icon: FileText, path: '/audit', title: 'Audit Export', body: 'Full compliance report: executive summary, obligations register with assignees and notes, category breakdown, rights log, breach log. Download as HTML, print to PDF in Chrome with Ctrl+P.' },
+            { icon: SettingsIcon, path: '/settings', title: 'Settings', body: 'Rename the active client, toggle SDF status, manage clients. All data is stored in browser localStorage keyed by client ID. Clearing browser data clears the tracker.' },
           ].map(item => (
-            <div key={item.path} style={{ background: 'var(--bg-surface)', border: '1px solid var(--border)', borderRadius: 10, padding: '16px 20px', marginBottom: 10 }}>
-              <div style={{ fontSize: 16, marginBottom: 6 }}>{item.icon}</div>
+            <div key={item.path} style={{ background: 'var(--bg-surface)', border: '1px solid var(--border)', borderRadius: 14, padding: '16px 20px', marginBottom: 10 }}>
+              <div className="icon-tile" style={{ width: 32, height: 32, marginBottom: 10, background: 'var(--teal-bg)', border: '1px solid var(--teal-border)' }}>
+                <item.icon size={15} color="var(--teal-bright)" />
+              </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 8 }}>
                 <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--text-primary)' }}>{item.title}</span>
-                <span style={{ fontSize: 11, color: 'var(--text-muted)', background: 'var(--bg-elevated)', padding: '2px 8px', borderRadius: 4, fontFamily: 'monospace' }}>{item.path}</span>
+                <span style={{ fontSize: 11, color: 'var(--text-muted)', background: 'var(--bg-elevated)', padding: '2px 8px', borderRadius: 4, fontFamily: 'var(--font-mono), monospace' }}>{item.path}</span>
               </div>
               <p style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.75 }}>{item.body}</p>
             </div>

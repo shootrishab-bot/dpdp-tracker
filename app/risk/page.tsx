@@ -3,12 +3,13 @@
 import { useStore } from '@/lib/context'
 import { CATEGORY_LABELS } from '@/lib/obligations-data'
 import { ShieldAlert, ShieldCheck, TrendingDown } from 'lucide-react'
+import RiskMatrix from '@/components/RiskMatrix'
 
 const TIERS = [
-  { tier: 'critical', label: 'Critical risk', cap: 'Up to ₹250 crore per instance', accent: 'var(--red)', bg: 'var(--red-bg)', border: 'var(--red-border)', text: '#fca5a5' },
-  { tier: 'high', label: 'High risk', cap: 'Up to ₹200 crore per instance', accent: '#f97316', bg: '#1a0d00', border: '#2a1500', text: '#fdba74' },
+  { tier: 'critical', label: 'Critical risk', cap: 'Up to ₹250 crore per instance', accent: 'var(--red)', bg: 'var(--red-bg)', border: 'var(--red-border)', text: 'var(--red-bright)' },
+  { tier: 'high', label: 'High risk', cap: 'Up to ₹200 crore per instance', accent: 'var(--amber)', bg: 'var(--amber-bg)', border: 'var(--amber-border)', text: 'var(--amber-bright)' },
   { tier: 'medium', label: 'Medium risk', cap: 'Up to ₹50 crore per instance', accent: 'var(--amber)', bg: 'var(--amber-bg)', border: 'var(--amber-border)', text: 'var(--amber-bright)' },
-  { tier: 'low', label: 'Low risk', cap: 'Up to ₹10 crore per instance', accent: 'var(--green)', bg: 'var(--green-bg)', border: 'var(--green-border)', text: '#6ee7b7' },
+  { tier: 'low', label: 'Low risk', cap: 'Up to ₹10 crore per instance', accent: 'var(--green)', bg: 'var(--green-bg)', border: 'var(--green-border)', text: 'var(--green)' },
 ]
 
 export default function RiskPage() {
@@ -34,7 +35,7 @@ export default function RiskPage() {
         </div>
         <div className="stat-card">
           <div className="stat-label">High-risk gaps</div>
-          <div className="stat-value" style={{ color: '#f97316' }}>{pendingByTier[1].obligations.length}</div>
+          <div className="stat-value" style={{ color: 'var(--amber)' }}>{pendingByTier[1].obligations.length}</div>
           <p style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>up to ₹200 crore per instance</p>
         </div>
         <div className="stat-card">
@@ -42,6 +43,12 @@ export default function RiskPage() {
           <div className="stat-value" style={{ color: 'var(--green)' }}>{mitigated}</div>
           <p style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>of {relevantObligations.length} total</p>
         </div>
+      </div>
+
+      {/* Exposure matrix: where the open risk concentrates */}
+      <div className="card" style={{ padding: 20, marginBottom: 24 }}>
+        <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)', marginBottom: 12 }}>Exposure by category and tier</div>
+        <RiskMatrix obligations={relevantObligations} statuses={statuses} />
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
@@ -59,14 +66,14 @@ export default function RiskPage() {
             </div>
 
             {obligations.length === 0 ? (
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'rgba(0,0,0,0.3)', borderRadius: 8, padding: '10px 12px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'var(--bg-surface)', borderRadius: 8, padding: '10px 12px' }}>
                 <ShieldCheck size={13} color="var(--green)" />
-                <span style={{ fontSize: 13, color: '#6ee7b7', fontWeight: 500 }}>All {tier} obligations addressed</span>
+                <span style={{ fontSize: 13, color: 'var(--green)', fontWeight: 500 }}>All {tier} obligations addressed</span>
               </div>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
                 {obligations.map(o => (
-                  <div key={o.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, background: 'rgba(0,0,0,0.3)', borderRadius: 8, padding: '10px 12px' }}>
+                  <div key={o.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12, background: 'var(--bg-surface)', borderRadius: 8, padding: '10px 12px' }}>
                     <div style={{ flex: 1 }}>
                       <p style={{ fontSize: 13, fontWeight: 500, color: 'var(--text-primary)', marginBottom: 3 }}>{o.title}</p>
                       <p style={{ fontSize: 11, color: 'var(--text-muted)' }}>{o.section_reference} · {CATEGORY_LABELS[o.category]} · {o.phase === 2 ? 'Phase 2' : o.phase === 3 ? 'Phase 3' : 'Phase 4 (SDF)'}</p>

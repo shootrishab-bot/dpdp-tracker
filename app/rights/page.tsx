@@ -2,8 +2,8 @@
 
 import { useState } from 'react'
 import { useStore } from '@/lib/context'
-import type { RightsRequest, RightsRequestType, RightsRequestStatus } from '@/lib/store'
-import { Plus, X, CheckCircle2, AlertCircle, Clock } from 'lucide-react'
+import type { RightsRequestType, RightsRequestStatus } from '@/lib/store'
+import { Plus, X, CheckCircle2, AlertCircle } from 'lucide-react'
 
 const TYPE_LABELS: Record<RightsRequestType, string> = {
   access: 'Access - S.11',
@@ -21,9 +21,9 @@ const STATUS_LABELS: Record<RightsRequestStatus, string> = {
 }
 
 const STATUS_COLORS: Record<RightsRequestStatus, { bg: string; color: string }> = {
-  open: { bg: 'var(--red-bg)', color: '#fca5a5' },
-  in_progress: { bg: 'var(--blue-bg)', color: '#93c5fd' },
-  responded: { bg: 'var(--green-bg)', color: '#6ee7b7' },
+  open: { bg: 'var(--red-bg)', color: 'var(--red-bright)' },
+  in_progress: { bg: 'var(--blue-bg)', color: 'var(--blue-bright)' },
+  responded: { bg: 'var(--green-bg)', color: 'var(--green)' },
   closed: { bg: 'var(--bg-elevated)', color: 'var(--text-muted)' },
 }
 
@@ -56,7 +56,6 @@ export default function RightsPage() {
   }
 
   const filtered = rights.filter(r => filterStatus === 'all' || r.status === filterStatus)
-  const openCount = rights.filter(r => r.status === 'open' || r.status === 'in_progress').length
 
   const inputStyle = { width: '100%', padding: '8px 10px', fontSize: 13 }
   const labelStyle: React.CSSProperties = { fontSize: 11, color: 'var(--text-muted)', display: 'block', marginBottom: 5 }
@@ -196,13 +195,13 @@ export default function RightsPage() {
                   </div>
                   <div style={{ background: 'var(--bg-elevated)', borderRadius: 8, padding: '10px 12px' }}>
                     <p style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 3, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Days open</p>
-                    <p style={{ fontSize: 12, fontWeight: 600, color: isOpen && days > 30 ? '#f97316' : isOpen && days > 60 ? 'var(--red)' : 'var(--text-secondary)' }}>
+                    <p style={{ fontSize: 12, fontWeight: 600, color: isOpen && days > 30 ? 'var(--amber)' : isOpen && days > 60 ? 'var(--red)' : 'var(--text-secondary)' }}>
                       {isOpen ? `${days} day${days !== 1 ? 's' : ''}` : '-'}
                     </p>
                   </div>
                   <div style={{ background: req.date_responded ? 'var(--green-bg)' : 'var(--bg-elevated)', borderRadius: 8, padding: '10px 12px' }}>
                     <p style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 3, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Responded</p>
-                    <p style={{ fontSize: 12, color: req.date_responded ? '#6ee7b7' : 'var(--text-muted)', fontWeight: 500 }}>
+                    <p style={{ fontSize: 12, color: req.date_responded ? 'var(--green)' : 'var(--text-muted)', fontWeight: 500 }}>
                       {req.date_responded ?? 'Pending'}
                     </p>
                   </div>

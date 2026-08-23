@@ -1,119 +1,199 @@
 'use client'
 
 import { useStore } from '@/lib/context'
-import { CATEGORY_LABELS } from '@/lib/obligations-data'
-import type { ObligationStatus } from '@/lib/supabase'
-import { CheckCircle2, Clock, Circle, AlertCircle } from 'lucide-react'
+import { RULE_COMMENCEMENT, getCountdown } from '@/lib/commencement'
+import { ChevronRight, Shield, Layers } from 'lucide-react'
+import Link from 'next/link'
+import { useEffect, useState } from 'react'
 
 const PHASE_INFO = [
   {
+    phase: 1,
+    label: 'Board constitution',
+    rule: 'Act ss. 2, 18-26, 38, 44 · Rules 1, 2, 17-21',
+    body: 'Definitions, Board establishment and appointment procedures, meetings procedure. No substantive Data Fiduciary obligations apply yet.',
+    date: RULE_COMMENCEMENT.immediate,
+    accent: 'var(--teal)', bright: 'var(--teal-bright)', bg: 'var(--teal-bg)', border: 'var(--teal-border)',
+    priority: null as string | null,
+  },
+  {
     phase: 2,
-    label: 'Phase 2 - Consent Manager registration',
-    sublabel: 'Applies from 13 November 2026',
-    note: 'Section 6(9) and Rule 4 only. Consent Manager registration with the Board. Relevant only to organisations seeking to operate as a Consent Manager.',
-    accent: 'var(--amber)',
-    bg: 'var(--amber-bg)',
-    border: 'var(--amber-border)',
+    label: 'Consent Manager Registration',
+    rule: 'Act s. 6(9) · Rule 4 · First Schedule',
+    body: 'Registration conditions and ongoing obligations for Consent Managers. Minimum net worth ₹2 crore, Board registration, interoperability certification, ongoing reporting obligations.',
+    date: RULE_COMMENCEMENT.oneYear,
+    accent: 'var(--amber)', bright: 'var(--amber-bright)', bg: 'var(--amber-bg)', border: 'var(--amber-border)',
+    priority: 'Medium priority',
   },
   {
     phase: 3,
-    label: 'Phase 3 - All substantive obligations',
-    sublabel: 'Applies from 13 May 2027',
-    note: 'All substantive Data Fiduciary obligations under Sections 3-17 of the Act and Rules 3, 5-16, 22-23 come into force on 13 May 2027 per the MeitY Enforcement Notification and Rule 1(4).',
-    accent: 'var(--blue)',
-    bg: 'var(--blue-bg)',
-    border: '#0a1a2a',
+    label: 'All Substantive Obligations',
+    rule: 'Act ss. 3-17 · Rules 3, 5-16, 22-23',
+    body: 'Notice, consent, legitimate uses, security safeguards, breach notification, children\'s data verification, Data Principal rights, cross-border transfer, SDF obligations, exemptions.',
+    date: RULE_COMMENCEMENT.eighteenMonths,
+    accent: 'var(--blue)', bright: 'var(--blue-bright)', bg: 'var(--blue-bg)', border: 'var(--blue-border)',
+    priority: 'High priority',
   },
   {
     phase: 4,
-    label: 'Phase 4 - SDF-specific obligations',
-    sublabel: 'Applies on SDF designation notification',
-    note: 'SDF-specific obligations under Section 10(2) and Rule 13 apply only after the Central Government issues a gazette notification designating the organisation as a Significant Data Fiduciary under Section 10(1). No SDF designations have been issued as of June 2026.',
-    accent: 'var(--purple)',
-    bg: 'var(--purple-bg)',
-    border: 'var(--purple-border)',
+    label: 'SDF-Specific Obligations',
+    rule: 'Act s. 10(2) · Rule 13',
+    body: 'Applies only after the Central Government issues a gazette notification designating the organisation as a Significant Data Fiduciary. No SDF designations issued as of June 2026.',
+    date: null,
+    accent: 'var(--purple)', bright: 'var(--purple-bright)', bg: 'var(--purple-bg)', border: 'var(--purple-border)',
+    priority: 'Conditional',
   },
 ]
 
-const StatusIcon = ({ status }: { status: ObligationStatus }) => {
-  if (status === 'done') return <CheckCircle2 size={13} color="var(--green)" />
-  if (status === 'in_progress') return <Clock size={13} color="var(--blue)" />
-  return <Circle size={13} color="var(--border-bright)" />
+// 270deg gauge arc (gap at the bottom), matching the dashboard's score ring shape.
+function polar(cx: number, cy: number, r: number, deg: number) {
+  const rad = (deg * Math.PI) / 180
+  return { x: cx + r * Math.cos(rad), y: cy + r * Math.sin(rad) }
+}
+function arcPath(cx: number, cy: number, r: number, startDeg: number, endDeg: number) {
+  const start = polar(cx, cy, r, startDeg)
+  const end = polar(cx, cy, r, endDeg)
+  const largeArc = endDeg - startDeg <= 180 ? 0 : 1
+  return `M ${start.x} ${start.y} A ${r} ${r} 0 ${largeArc} 1 ${end.x} ${end.y}`
+}
+
+const GAUGE_START = 135
+const GAUGE_END = 405
+
+function DeadlineRing({ pct, color }: { pct: number; color: string }) {
+  const cx = 56, cy = 56, r = 46
+  const clamped = Math.min(1, Math.max(0, pct))
+  const fillEnd = GAUGE_START + (GAUGE_END - GAUGE_START) * clamped
+  return (
+    <svg width="112" height="112">
+      <path d={arcPath(cx, cy, r, GAUGE_START, GAUGE_END)} fill="none" stroke="var(--border)" strokeWidth="8" strokeLinecap="round" />
+      {clamped > 0.01 && (
+        <path
+          d={arcPath(cx, cy, r, GAUGE_START, fillEnd)} fill="none" stroke={color} strokeWidth="8" strokeLinecap="round"
+        />
+      )}
+    </svg>
+  )
 }
 
 export default function TimelinePage() {
   const { statuses, relevantObligations } = useStore()
+  const [now, setNow] = useState<Date | null>(null)
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- browser-only value; reading it during render would break SSR hydration
+    setNow(new Date())
+    const t = setInterval(() => setNow(new Date()), 1000)
+    return () => clearInterval(t)
+  }, [])
+
+  const upcoming = PHASE_INFO.find(p => p.date && p.date > (now ?? new Date()))
+  const nextCountdown = upcoming?.date ? getCountdown(upcoming.date) : null
+  // Elapsed fraction since the previous milestone, for the ring fill
+  const prevIdx = upcoming ? PHASE_INFO.indexOf(upcoming) - 1 : -1
+  const prevDate = prevIdx >= 0 ? PHASE_INFO[prevIdx].date : RULE_COMMENCEMENT.immediate
+  const ringPct = upcoming?.date && now && prevDate
+    ? 1 - (upcoming.date.getTime() - now.getTime()) / (upcoming.date.getTime() - prevDate.getTime())
+    : 0
 
   return (
-    <div className="page" style={{ maxWidth: 820 }}>
-      <h1 className="page-title">Compliance timeline</h1>
-      <p className="page-sub">Obligations grouped by when they apply</p>
+    <div className="page" style={{ maxWidth: 900 }}>
+      <h1 className="page-title">Timeline</h1>
+      <p className="page-sub">Statutory deadlines and key compliance milestones</p>
 
-      <div className="alert-amber" style={{ marginBottom: 24 }}>
-        <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
-          <AlertCircle size={14} color="var(--amber)" style={{ flexShrink: 0, marginTop: 1 }} />
-          <div style={{ fontSize: 12, color: 'var(--amber-bright)', lineHeight: 1.7 }}>
-            <strong>Commencement status (as of June 2026):</strong> On 13 November 2025, MeitY issued the DPDP Rules 2025 and a separate Enforcement Notification bringing specific Act provisions into force on a phased basis. Phase 1 (Board constitution, definitions) is already in force. Phase 2 (Consent Manager registration) commences 13 November 2026. Phase 3 - all substantive Data Fiduciary obligations - commences 13 May 2027. See the <a href="/commencement" style={{ color: 'var(--amber)', textDecoration: 'underline' }}>Commencement timers</a> page for live countdowns.
+      {upcoming && upcoming.date && (
+        <div className="card" style={{ padding: 24, marginBottom: 16, display: 'flex', flexWrap: 'wrap', gap: 24, alignItems: 'center' }}>
+          <div style={{ position: 'relative', width: 112, height: 112, flexShrink: 0 }}>
+            <DeadlineRing pct={ringPct} color={upcoming.accent} />
+            {nextCountdown && (
+              <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+                <span className="tabular" style={{ fontSize: 26, fontWeight: 700, color: upcoming.bright, lineHeight: 1 }}>{nextCountdown.days}</span>
+                <span style={{ fontSize: 9, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.06em', marginTop: 3 }}>days left</span>
+              </div>
+            )}
+          </div>
+
+          <div style={{ flex: 1, minWidth: 220 }}>
+            <span style={{ fontSize: 10, fontWeight: 700, color: upcoming.bright, textTransform: 'uppercase', letterSpacing: '0.08em' }}>Next deadline</span>
+            <h2 style={{ fontSize: 19, fontWeight: 700, color: 'var(--text-primary)', margin: '4px 0 2px' }}>{upcoming.label}</h2>
+            <p style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 10 }}>Phase {upcoming.phase} · {upcoming.rule}</p>
+            <p style={{ fontSize: 12, color: 'var(--text-secondary)', lineHeight: 1.6, maxWidth: 480 }}>{upcoming.body}</p>
+          </div>
+
+          <div style={{ flexShrink: 0, textAlign: 'right' }}>
+            {upcoming.priority && (
+              <span className="badge" style={{ background: upcoming.bg, color: upcoming.bright, borderColor: upcoming.border, marginBottom: 8, display: 'inline-block' }}>
+                {upcoming.priority}
+              </span>
+            )}
+            <p style={{ fontSize: 12, color: 'var(--text-secondary)', marginTop: 8 }}>
+              {upcoming.date.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}
+            </p>
+            <Link href="/obligations" style={{ fontSize: 12, color: upcoming.bright, textDecoration: 'none', marginTop: 6, display: 'inline-block' }}>
+              View obligations →
+            </Link>
           </div>
         </div>
-      </div>
+      )}
 
+      {/* Vertical milestone timeline */}
       <div style={{ position: 'relative' }}>
-        <div style={{ position: 'absolute', left: 20, top: 32, bottom: 32, width: 1, background: 'var(--border)' }} />
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 20 }}>
-          {PHASE_INFO.map(({ phase, label, sublabel, note, accent, bg, border }) => {
-            const phaseObs = relevantObligations.filter(o => o.phase === phase)
+        <div style={{ position: 'absolute', left: 15, top: 8, bottom: 8, width: 1, background: 'var(--border)' }} />
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {PHASE_INFO.map(p => {
+            const phaseObs = relevantObligations.filter(o => o.phase === p.phase)
             const done = phaseObs.filter(o => statuses[o.id] === 'done' || statuses[o.id] === 'not_applicable').length
-            const pct = phaseObs.length ? Math.round((done / phaseObs.length) * 100) : 0
+            const inForce = p.date ? p.date <= (now ?? new Date(0)) : false
 
             return (
-              <div key={phase} style={{ position: 'relative', paddingLeft: 52 }}>
+              <div key={p.phase} style={{ position: 'relative', paddingLeft: 44 }}>
                 <div style={{
-                  position: 'absolute', left: 12, top: 18, width: 16, height: 16,
-                  borderRadius: '50%', background: accent,
-                  border: '2px solid var(--bg-base)', boxShadow: `0 0 0 3px ${bg}`,
+                  position: 'absolute', left: 8, top: 18, width: 14, height: 14,
+                  borderRadius: '50%', background: inForce ? p.accent : 'var(--bg-elevated)',
+                  border: `2px solid ${inForce ? p.accent : 'var(--border-bright)'}`,
+                  boxShadow: inForce ? `0 0 0 3px ${p.bg}` : 'none',
                 }} />
-                <div style={{ background: bg, border: `1px solid ${border}`, borderRadius: 12, padding: 20 }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 16 }}>
-                    <div>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 4 }}>
-                        <h2 style={{ fontSize: 15, fontWeight: 600, color: accent }}>{label}</h2>
-                        <span style={{ fontSize: 11, color: accent, background: 'rgba(0,0,0,0.3)', padding: '2px 8px', borderRadius: 20 }}>
-                          {done}/{phaseObs.length} done
-                        </span>
+                <div className="card" style={{ padding: '16px 18px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16, flexWrap: 'wrap' }}>
+                    <div style={{ minWidth: 0, flex: 1 }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4, flexWrap: 'wrap' }}>
+                        <span style={{ fontSize: 10, fontWeight: 700, color: p.bright, textTransform: 'uppercase', letterSpacing: '0.06em' }}>Phase {p.phase}</span>
+                        {inForce ? (
+                          <span className="badge" style={{ background: 'var(--teal-bg)', color: 'var(--teal-bright)', borderColor: 'var(--teal-border)' }}>In force</span>
+                        ) : p.priority ? (
+                          <span className="badge" style={{ background: p.bg, color: p.bright, borderColor: p.border }}>{p.priority}</span>
+                        ) : null}
                       </div>
-                      <p style={{ fontSize: 13, color: 'var(--text-primary)', fontWeight: 500, marginBottom: 4 }}>{sublabel}</p>
-                      <p style={{ fontSize: 11, color: 'var(--text-muted)', lineHeight: 1.6 }}>{note}</p>
+                      <p style={{ fontSize: 14, fontWeight: 600, color: 'var(--text-primary)', marginBottom: 3 }}>{p.label}</p>
+                      <p style={{ fontSize: 11, color: 'var(--text-muted)' }}>{p.rule}</p>
                     </div>
-                    <div style={{ textAlign: 'right', flexShrink: 0, marginLeft: 16 }}>
-                      <div style={{ fontSize: 22, fontWeight: 700, color: accent }}>{pct}%</div>
-                      <div className="progress-bar" style={{ width: 80, marginTop: 4 }}>
-                        <div className="progress-fill" style={{ width: `${pct}%`, background: accent }} />
-                      </div>
+                    <div style={{ textAlign: 'right', flexShrink: 0 }}>
+                      {p.date ? (
+                        <>
+                          <div className="tabular" style={{ fontSize: 13, fontWeight: 600, color: inForce ? 'var(--teal-bright)' : p.bright }}>
+                            {p.date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+                          </div>
+                          {!inForce && (
+                            <div className="tabular" style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>
+                              {getCountdown(p.date).days}d remaining
+                            </div>
+                          )}
+                        </>
+                      ) : (
+                        <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>Gazette TBC</div>
+                      )}
                     </div>
                   </div>
 
-                  {phaseObs.length === 0 ? (
-                    <p style={{ fontSize: 12, color: 'var(--text-muted)', fontStyle: 'italic' }}>
-                      No obligations in this phase for your current configuration.
-                    </p>
-                  ) : (
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                      {phaseObs.map(o => {
-                        const status = (statuses[o.id] ?? 'pending') as ObligationStatus
-                        return (
-                          <div key={o.id} style={{ display: 'flex', alignItems: 'flex-start', gap: 10, background: 'rgba(0,0,0,0.25)', borderRadius: 8, padding: '10px 12px' }}>
-                            <div style={{ marginTop: 2 }}><StatusIcon status={status} /></div>
-                            <div style={{ flex: 1 }}>
-                              <p style={{ fontSize: 13, color: 'var(--text-primary)', fontWeight: 500, marginBottom: 2 }}>{o.title}</p>
-                              <p style={{ fontSize: 11, color: 'var(--text-muted)' }}>{o.section_reference} · {CATEGORY_LABELS[o.category]}</p>
-                            </div>
-                            <span style={{ fontSize: 10, color: 'var(--text-muted)', background: 'rgba(0,0,0,0.3)', padding: '2px 8px', borderRadius: 20, whiteSpace: 'nowrap' }}>
-                              {status === 'not_applicable' ? 'N/A' : status === 'in_progress' ? 'In progress' : status.charAt(0).toUpperCase() + status.slice(1)}
-                            </span>
-                          </div>
-                        )
-                      })}
+                  {phaseObs.length > 0 && (
+                    <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 12, paddingTop: 12, borderTop: '1px solid var(--border)' }}>
+                      <Layers size={12} color="var(--text-muted)" />
+                      <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>{done}/{phaseObs.length} obligations complete</span>
+                      <div className="progress-bar" style={{ flex: 1, maxWidth: 160 }}>
+                        <div className="progress-fill" style={{ width: `${phaseObs.length ? Math.round((done / phaseObs.length) * 100) : 0}%`, background: p.accent }} />
+                      </div>
+                      <Link href="/obligations" style={{ display: 'flex', alignItems: 'center', color: 'var(--text-muted)' }}>
+                        <ChevronRight size={14} />
+                      </Link>
                     </div>
                   )}
                 </div>
@@ -121,6 +201,13 @@ export default function TimelinePage() {
             )
           })}
         </div>
+      </div>
+
+      <div className="card" style={{ padding: 16, marginTop: 16, display: 'flex', gap: 10, alignItems: 'flex-start' }}>
+        <Shield size={13} color="var(--text-muted)" style={{ flexShrink: 0, marginTop: 1 }} />
+        <p style={{ fontSize: 11, color: 'var(--text-muted)', lineHeight: 1.7 }}>
+          All dates are derived from Gazette notification G.S.R. 846(E), dated 13 November 2025. See the <Link href="/commencement" style={{ color: 'var(--text-secondary)' }}>Commencement</Link> page for live countdowns.
+        </p>
       </div>
     </div>
   )

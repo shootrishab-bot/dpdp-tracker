@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import { useStore } from '@/lib/context'
 import type { BreachEntry } from '@/lib/store'
-import { AlertTriangle, Plus, CheckCircle2, X, AlertCircle } from 'lucide-react'
+import { Plus, CheckCircle2, X, AlertCircle } from 'lucide-react'
 
 const STATUS_LABELS: Record<BreachEntry['status'], string> = {
   discovered: 'Discovered',
@@ -42,10 +42,14 @@ export default function BreachesPage() {
   const [showForm, setShowForm] = useState(false)
   const [form, setForm] = useState(EMPTY)
 
-  const inputStyle = { width: '100%', padding: '8px 10px', fontSize: 13 }
-  const labelStyle: React.CSSProperties = { fontSize: 11, color: 'var(--text-muted)', display: 'block', marginBottom: 5 }
+  const inputStyle = { width: '100%', maxWidth: 620, padding: '7px 10px', fontSize: 13 }
+  // Dates, counts and selects hold little content; capping them keeps the
+  // form from looking like a wall of oversized boxes.
+  const dateStyle: React.CSSProperties = { width: '100%', padding: '6px 9px', fontSize: 12.5 }
+  const numStyle: React.CSSProperties = { width: '100%', padding: '6px 9px', fontSize: 12.5 }
+  const selectStyle: React.CSSProperties = { width: '100%', padding: '6px 9px', fontSize: 12.5 }
+  const labelStyle: React.CSSProperties = { fontSize: 11, color: 'var(--text-muted)', display: 'block', marginBottom: 5, lineHeight: 1.35 }
 
-  const unresolvedBreaches = breaches.filter(b => b.status !== 'closed')
 
   return (
     <div className="page">
@@ -76,38 +80,38 @@ export default function BreachesPage() {
             <span style={{ fontSize: 14, fontWeight: 600, color: 'var(--text-primary)' }}>New breach entry</span>
             <button onClick={() => setShowForm(false)} style={{ background: 'none', border: 'none', cursor: 'pointer', color: 'var(--text-muted)' }}><X size={15} /></button>
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
-            <div style={{ gridColumn: 'span 2' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 158px)', gap: '14px 20px', alignItems: 'end' }} className="breach-form-grid">
+            <div style={{ gridColumn: '1 / -1' }}>
               <label style={labelStyle}>Incident title *</label>
               <input type="text" placeholder="e.g. Unauthorised access to customer records" value={form.title} onChange={e => setForm(p => ({ ...p, title: e.target.value }))} style={inputStyle} />
             </div>
-            <div style={{ gridColumn: 'span 2' }}>
+            <div style={{ gridColumn: '1 / -1' }}>
               <label style={labelStyle}>Description (nature, extent, categories of data affected)</label>
               <textarea rows={2} placeholder="Describe the nature and extent of the breach and the personal data categories affected..." value={form.description} onChange={e => setForm(p => ({ ...p, description: e.target.value }))} style={{ ...inputStyle, resize: 'none' as const }} />
             </div>
             <div>
               <label style={labelStyle}>Date / time became aware *</label>
-              <input type="date" value={form.date_discovered} onChange={e => setForm(p => ({ ...p, date_discovered: e.target.value }))} style={inputStyle} />
+              <input type="date" value={form.date_discovered} onChange={e => setForm(p => ({ ...p, date_discovered: e.target.value }))} style={dateStyle} />
             </div>
             <div>
               <label style={labelStyle}>Data Principals affected (approx.)</label>
-              <input type="number" min={0} value={form.principals_affected} onChange={e => setForm(p => ({ ...p, principals_affected: Number(e.target.value) }))} style={inputStyle} />
+              <input type="number" min={0} value={form.principals_affected} onChange={e => setForm(p => ({ ...p, principals_affected: Number(e.target.value) }))} style={numStyle} />
             </div>
             <div>
               <label style={labelStyle}>Date preliminary notice sent to Board</label>
-              <input type="date" value={form.date_notified_board_preliminary ?? ''} onChange={e => setForm(p => ({ ...p, date_notified_board_preliminary: e.target.value || null }))} style={inputStyle} />
+              <input type="date" value={form.date_notified_board_preliminary ?? ''} onChange={e => setForm(p => ({ ...p, date_notified_board_preliminary: e.target.value || null }))} style={dateStyle} />
             </div>
             <div>
               <label style={labelStyle}>Date detailed report sent to Board (72h)</label>
-              <input type="date" value={form.date_notified_board_detailed ?? ''} onChange={e => setForm(p => ({ ...p, date_notified_board_detailed: e.target.value || null }))} style={inputStyle} />
+              <input type="date" value={form.date_notified_board_detailed ?? ''} onChange={e => setForm(p => ({ ...p, date_notified_board_detailed: e.target.value || null }))} style={dateStyle} />
             </div>
             <div>
               <label style={labelStyle}>Date Data Principals notified</label>
-              <input type="date" value={form.date_notified_principals ?? ''} onChange={e => setForm(p => ({ ...p, date_notified_principals: e.target.value || null }))} style={inputStyle} />
+              <input type="date" value={form.date_notified_principals ?? ''} onChange={e => setForm(p => ({ ...p, date_notified_principals: e.target.value || null }))} style={dateStyle} />
             </div>
             <div>
               <label style={labelStyle}>Status</label>
-              <select value={form.status} onChange={e => setForm(p => ({ ...p, status: e.target.value as BreachEntry['status'] }))} style={inputStyle}>
+              <select value={form.status} onChange={e => setForm(p => ({ ...p, status: e.target.value as BreachEntry['status'] }))} style={selectStyle}>
                 {Object.entries(STATUS_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
               </select>
             </div>
@@ -169,7 +173,7 @@ export default function BreachesPage() {
                     {
                       label: 'PRELIMINARY TO BOARD',
                       value: b.date_notified_board_preliminary ?? 'Pending - send without delay',
-                      color: b.date_notified_board_preliminary ? '#6ee7b7' : '#fca5a5',
+                      color: b.date_notified_board_preliminary ? 'var(--green)' : 'var(--red-bright)',
                       bg: b.date_notified_board_preliminary ? 'var(--green-bg)' : 'var(--red-bg)',
                     },
                     {
@@ -178,16 +182,16 @@ export default function BreachesPage() {
                         ? `${b.date_notified_board_detailed}${detailedHours !== null ? ` (${Math.round(detailedHours)}h)` : ''}`
                         : 'Pending - within 72 hours',
                       color: b.date_notified_board_detailed
-                        ? (detailed72hExceeded ? '#fdba74' : '#6ee7b7')
-                        : '#fca5a5',
+                        ? (detailed72hExceeded ? 'var(--amber-bright)' : 'var(--green)')
+                        : 'var(--red-bright)',
                       bg: b.date_notified_board_detailed
-                        ? (detailed72hExceeded ? '#1a0d00' : 'var(--green-bg)')
+                        ? (detailed72hExceeded ? 'var(--amber-bg)' : 'var(--green-bg)')
                         : 'var(--red-bg)',
                     },
                     {
                       label: 'DATA PRINCIPALS NOTIFIED',
                       value: b.date_notified_principals ?? 'Pending - without delay',
-                      color: b.date_notified_principals ? '#6ee7b7' : '#fca5a5',
+                      color: b.date_notified_principals ? 'var(--green)' : 'var(--red-bright)',
                       bg: b.date_notified_principals ? 'var(--green-bg)' : 'var(--red-bg)',
                     },
                   ].map(({ label, value, color, bg }) => (

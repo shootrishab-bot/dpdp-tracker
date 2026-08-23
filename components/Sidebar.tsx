@@ -8,10 +8,10 @@ import {
   BookOpen, ChevronDown, Plus, Check, Trash2, Building2,
 } from 'lucide-react'
 import { useStore } from '@/lib/context'
-import { useState, useRef, useEffect } from 'react'
+import { useState, useRef, useEffect, useId } from 'react'
 
 const nav = [
-  { href: '/', label: 'Dashboard', icon: LayoutDashboard },
+  { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
   { href: '/obligations', label: 'Obligations', icon: ListChecks },
   { href: '/commencement', label: 'Commencement', icon: Timer },
   { href: '/timeline', label: 'Timeline', icon: CalendarDays },
@@ -27,23 +27,29 @@ const nav = [
 
 // Trackr logo mark — hexagonal shield with circuit line
 function TrackrMark({ size = 32 }: { size?: number }) {
+  // The mark renders in several places at once (sidebar, mobile header,
+  // landing nav). A shared gradient id would collide and blank the fill,
+  // so each instance gets its own.
+  const gradId = `trackr-grad-${useId().replace(/:/g, '')}`
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-      {/* Dark background */}
-      <rect width="32" height="32" rx="8" fill="#0d1117"/>
-      {/* Shield body */}
-      <path d="M16 3L5 7.5V15.5C5 21.8 9.8 27.6 16 29C22.2 27.6 27 21.8 27 15.5V7.5L16 3Z"
-        fill="#111420" stroke="#3b5bdb" strokeWidth="1.4"/>
-      {/* Hourglass top cone */}
-      <path d="M11.5 9.5H20.5L16.6 14.4H15.4L11.5 9.5Z" fill="#0ea5e9"/>
-      {/* Hourglass bottom cone */}
-      <path d="M11.5 22.5H20.5L16.6 17.6H15.4L11.5 22.5Z" fill="#38bdf8" fillOpacity="0.75"/>
-      {/* Top bar */}
-      <rect x="11" y="8.5" width="10" height="1.2" rx="0.6" fill="#748ffc"/>
-      {/* Bottom bar */}
-      <rect x="11" y="22.3" width="10" height="1.2" rx="0.6" fill="#748ffc"/>
-      {/* Sand dot at waist */}
-      <circle cx="16" cy="16" r="1.1" fill="#38bdf8"/>
+      <defs>
+        <linearGradient id={gradId} x1="0" y1="0" x2="32" y2="32" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#3b82f6"/>
+          <stop offset="1" stopColor="#1d4ed8"/>
+        </linearGradient>
+      </defs>
+      {/* Ground */}
+      <rect width="32" height="32" rx="9" fill={`url(#${gradId})`}/>
+      {/* Shield outline */}
+      <path d="M16 4L6.5 8V15.2C6.5 20.6 10.5 25.4 16 26.7C21.5 25.4 25.5 20.6 25.5 15.2V8L16 4Z"
+        fill="rgba(255,255,255,0.14)" stroke="#ffffff" strokeWidth="1.5" strokeLinejoin="round"/>
+      {/* Hourglass */}
+      <path d="M12 10.5H20L16.4 14.9H15.6L12 10.5Z" fill="#ffffff"/>
+      <path d="M12 21.5H20L16.4 17.1H15.6L12 21.5Z" fill="#ffffff" fillOpacity="0.8"/>
+      <rect x="11.6" y="9.6" width="8.8" height="1.3" rx="0.65" fill="#ffffff"/>
+      <rect x="11.6" y="21.1" width="8.8" height="1.3" rx="0.65" fill="#ffffff"/>
+      <circle cx="16" cy="16" r="1.15" fill="#ffffff"/>
     </svg>
   )
 }
@@ -80,6 +86,9 @@ export default function Sidebar() {
   }
 
   const isDefault = activeClient.name === 'Your Organisation' || activeClient.name === 'My Organisation'
+  const scoreColor = score >= 80 ? 'var(--teal-bright)' : score >= 50 ? 'var(--amber-bright)' : 'var(--red-bright)'
+  const scoreFill = score >= 80 ? 'var(--teal)' : score >= 50 ? 'var(--amber)' : 'var(--red)'
+  const scoreLabel = score >= 80 ? 'On track' : score >= 50 ? 'Needs attention' : 'Critical attention required'
 
   return (
     <aside style={{
@@ -89,11 +98,11 @@ export default function Sidebar() {
     }}>
       {/* Logo */}
       <div style={{ padding: '16px 16px 12px', borderBottom: '1px solid var(--border)' }}>
-        <Link href="/" style={{ display: 'flex', alignItems: 'center', gap: 9, marginBottom: 12, textDecoration: 'none' }}>
+        <Link href="/dashboard" style={{ display: 'flex', alignItems: 'center', gap: 9, marginBottom: 12, textDecoration: 'none' }}>
           <TrackrMark size={30} />
           <div style={{ display: 'flex', alignItems: 'baseline', gap: 6 }}>
-            <span style={{ fontSize: 20, fontWeight: 700, color: 'var(--text-primary)', letterSpacing: '-0.04em', lineHeight: 1, fontFamily: 'var(--font-brand)' }}>Trackr</span>
-            <span style={{ fontSize: 10, fontWeight: 600, color: 'var(--teal-bright)', background: 'var(--teal-bg)', border: '1px solid var(--teal-border)', padding: '1px 6px', borderRadius: 20, letterSpacing: '0.02em' }}>v1</span>
+            <span style={{ fontSize: 22, fontWeight: 800, color: 'var(--text-primary)', letterSpacing: '-0.035em', lineHeight: 1, fontFamily: 'var(--font-brand)' }}>Trackr</span>
+            <span className="tabular" style={{ fontSize: 9.5, fontWeight: 700, color: '#fff', background: 'var(--teal)', padding: '2px 6px', borderRadius: 5, letterSpacing: '0.03em', lineHeight: 1 }}>v2</span>
           </div>
         </Link>
 
@@ -103,7 +112,7 @@ export default function Sidebar() {
             onClick={() => { setDropdownOpen(o => !o); setAddingNew(false); setConfirmDelete(null) }}
             style={{
               width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-              background: 'var(--bg-elevated)', border: '1px solid var(--border)', borderRadius: 8,
+              background: 'var(--bg-elevated)', border: '1px solid var(--border)', borderRadius: 10,
               padding: '7px 10px', cursor: 'pointer', gap: 6,
             }}
           >
@@ -124,7 +133,7 @@ export default function Sidebar() {
             <div style={{
               position: 'absolute', top: '100%', left: 0, right: 0, marginTop: 4,
               background: 'var(--bg-elevated)', border: '1px solid var(--border)', borderRadius: 10,
-              zIndex: 100, overflow: 'hidden', boxShadow: '0 8px 24px rgba(0,0,0,0.5)',
+              zIndex: 100, overflow: 'hidden', boxShadow: '0 8px 24px rgba(0,0,0,0.18)',
             }}>
               <div style={{ maxHeight: 200, overflowY: 'auto' }}>
                 {clients.map(c => (
@@ -199,11 +208,15 @@ export default function Sidebar() {
       {/* Score */}
       <div style={{ padding: '14px 16px', borderTop: '1px solid var(--border)' }}>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 7 }}>
-          <span style={{ fontSize: 10, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Compliance</span>
-          <span style={{ fontSize: 13, fontWeight: 700, color: score >= 80 ? 'var(--green)' : score >= 50 ? 'var(--teal)' : 'var(--red)' }}>{score}%</span>
+          <span style={{ fontSize: 10, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>Compliance score</span>
+          <span style={{ fontSize: 15, fontWeight: 700, color: scoreColor }}>{score}%</span>
         </div>
         <div className="progress-bar">
-          <div className={`progress-fill ${score >= 80 ? 'progress-green' : 'progress-teal'}`} style={{ width: `${score}%` }} />
+          <div className="progress-fill" style={{ width: `${score}%`, background: scoreFill }} />
+        </div>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 8 }}>
+          <span style={{ fontSize: 10.5, color: scoreColor, fontWeight: 500 }}>{scoreLabel}</span>
+          <Link href="/dashboard" style={{ fontSize: 10.5, color: 'var(--teal-bright)', textDecoration: 'none' }}>View dashboard →</Link>
         </div>
       </div>
     </aside>

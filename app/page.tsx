@@ -1,346 +1,187 @@
 'use client'
 
-import { useStore } from '@/lib/context'
-import { CATEGORY_LABELS } from '@/lib/obligations-data'
-import { AlertTriangle, CheckCircle2, Clock, TrendingUp, ArrowRight, Shield, AlertCircle, Timer } from 'lucide-react'
-import { RULE_COMMENCEMENT, getCountdown } from '@/lib/commencement'
 import Link from 'next/link'
+import { TrackrMark } from '@/components/Sidebar'
+import { OBLIGATIONS } from '@/lib/obligations-data'
+import { RULE_COMMENCEMENT, getCountdown } from '@/lib/commencement'
+import {
+  ArrowRight, ListChecks, Timer, ShieldAlert, Users,
+  FileText, Scale, BookOpen,
+} from 'lucide-react'
 import { useEffect, useState } from 'react'
 
-function useNow() {
-  const [now, setNow] = useState(new Date())
+const STANDARD_COUNT = OBLIGATIONS.filter(o => !o.applies_to_sdf_only).length
+const TOTAL_COUNT = OBLIGATIONS.length
+
+export default function LandingPage() {
+  const [days, setDays] = useState<number | null>(null)
   useEffect(() => {
-    const t = setInterval(() => setNow(new Date()), 60000)
-    return () => clearInterval(t)
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- browser-only value; reading it during render would break SSR hydration
+    setDays(getCountdown(RULE_COMMENCEMENT.eighteenMonths).days)
   }, [])
-  return now
-}
-
-
-function PhaseRing({ done, total, label, color, targetDate }: {
-  done: number; total: number; label: string; color: string; targetDate: Date | null
-}) {
-  const [mounted, setMounted] = useState(false)
-  useEffect(() => {
-    setMounted(true)
-    const t = setInterval(() => setMounted(true), 60000)
-    return () => clearInterval(t)
-  }, [])
-
-  const pct = total > 0 ? done / total : 0
-  const r = 22
-  const circ = 2 * Math.PI * r
-  const offset = circ * (1 - pct)
-
-  let miniTimer: string | null = null
-  if (targetDate && mounted) {
-    const { days, hours, past } = getCountdown(targetDate)
-    miniTimer = past ? 'In force' : days > 0 ? `${days}d ${hours}h` : `${hours}h`
-  }
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6 }}>
-      <div style={{ position: 'relative', width: 56, height: 56 }}>
-        <svg width="56" height="56" style={{ transform: 'rotate(-90deg)' }}>
-          <circle cx="28" cy="28" r={r} fill="none" stroke="var(--border)" strokeWidth="4" />
-          <circle cx="28" cy="28" r={r} fill="none" stroke={color} strokeWidth="4"
-            strokeDasharray={circ} strokeDashoffset={offset} strokeLinecap="round"
-            style={{ transition: 'stroke-dashoffset 0.5s' }} />
-        </svg>
-        <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-          <span style={{ fontSize: 11, fontWeight: 700, color }}>{Math.round(pct * 100)}%</span>
+    <div style={{ minHeight: '100vh', background: 'var(--bg-base)' }}>
+      {/* Nav */}
+      <header style={{
+        maxWidth: 1080, margin: '0 auto', padding: '20px 24px',
+        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
+          <TrackrMark size={30} />
+          <span style={{ fontSize: 22, fontWeight: 800, color: 'var(--text-primary)', letterSpacing: '-0.035em', fontFamily: 'var(--font-brand)' }}>Trackr</span>
         </div>
-      </div>
-      <span style={{ fontSize: 10, color: 'var(--text-muted)', textAlign: 'center', lineHeight: 1.4 }}>{label}</span>
-      {miniTimer && (
-        <span style={{
-          fontSize: 9, fontWeight: 600, color,
-          background: 'rgba(0,0,0,0.3)', border: `1px solid ${color}33`,
-          padding: '1px 6px', borderRadius: 20,
+        <nav style={{ display: 'flex', alignItems: 'center', gap: 22 }}>
+          <Link href="/about" style={{ fontSize: 13, color: 'var(--text-secondary)', textDecoration: 'none' }}>Playbook</Link>
+          <Link href="/creator" style={{ fontSize: 13, color: 'var(--text-secondary)', textDecoration: 'none' }}>About</Link>
+          <Link href="/dashboard" className="btn-primary" style={{ textDecoration: 'none', padding: '8px 16px' }}>
+            Open the tracker
+          </Link>
+        </nav>
+      </header>
+
+      {/* Hero */}
+      <section style={{ maxWidth: 1080, margin: '0 auto', padding: '72px 24px 56px' }}>
+        <div style={{ maxWidth: 640 }}>
+          <h1 style={{
+            fontFamily: 'var(--font-brand)', fontWeight: 800,
+            fontSize: 'clamp(36px, 5.2vw, 56px)', lineHeight: 1.1,
+            letterSpacing: '-0.015em', color: 'var(--text-primary)',
+            marginBottom: 20, textWrap: 'balance',
+          }}>
+            India&apos;s data protection law has a deadline. Track your way to it.
+          </h1>
+          <p style={{ fontSize: 17, color: 'var(--text-secondary)', lineHeight: 1.65, maxWidth: '56ch', marginBottom: 28 }}>
+            Trackr maps every obligation under the DPDP Act 2023 and Rules 2025 to its statutory deadline, penalty exposure, and current status. Built for the firms and teams that have to be ready by 13 May 2027.
+          </p>
+          <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
+            <Link href="/dashboard" className="btn-primary" style={{ textDecoration: 'none', padding: '11px 22px', fontSize: 14, display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+              Explore the live demo <ArrowRight size={15} />
+            </Link>
+            <span style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>
+              Pre-loaded with a sample organisation. No signup.
+            </span>
+          </div>
+        </div>
+
+        {/* Stat strip: real statutory facts, not marketing numbers */}
+        <div style={{
+          display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))',
+          gap: 1, background: 'var(--border)', border: '1px solid var(--border)',
+          borderRadius: 8, overflow: 'hidden', marginTop: 64,
         }}>
-          {miniTimer}
-        </span>
-      )}
-    </div>
-  )
-}
-
-export default function Dashboard() {
-  const { complianceStats, score, statuses, isSdf, orgName, relevantObligations, rights, breaches } = useStore()
-
-  const criticalPending = relevantObligations.filter(
-    o => o.penalty_tier === 'critical' && (!statuses[o.id] || statuses[o.id] === 'pending')
-  )
-  const openRights = rights.filter(r => r.status !== 'closed' && r.status !== 'responded').slice(0, 4)
-  const recentBreaches = breaches.filter(b => b.status !== 'closed').slice(0, 3)
-  const overdueRights = rights.filter(r => r.status !== 'closed' && r.status !== 'responded' && !r.date_responded)
-
-  const byCategory = Object.entries(
-    relevantObligations.reduce<Record<string, { total: number; done: number }>>((acc, o) => {
-      if (!acc[o.category]) acc[o.category] = { total: 0, done: 0 }
-      acc[o.category].total++
-      if (statuses[o.id] === 'done' || statuses[o.id] === 'not_applicable') acc[o.category].done++
-      return acc
-    }, {})
-  )
-
-  const scoreColor = score >= 80 ? 'var(--green)' : score >= 50 ? 'var(--amber)' : 'var(--red)'
-
-  const phases = [2, 3, 4].map(phase => {
-    const obs = relevantObligations.filter(o => o.phase === phase)
-    const done = obs.filter(o => statuses[o.id] === 'done' || statuses[o.id] === 'not_applicable').length
-    return { phase, total: obs.length, done }
-  })
-
-  return (
-    <div style={{ padding: 'clamp(16px, 3vw, 32px)', display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 280px', gap: 24, alignItems: 'start' }} className='dashboard-grid'>
-      {/* LEFT COLUMN */}
-      <div>
-        <div style={{ marginBottom: 24 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 4 }}>
-            <h1 style={{ fontSize: 22, fontWeight: 600, color: 'var(--text-primary)' }}>{orgName}</h1>
-            {isSdf && <span className="badge badge-purple">SDF</span>}
-            {(orgName === 'Your Organisation' || orgName === 'My Organisation') && (
-              <Link href="/settings" style={{ fontSize: 11, color: 'var(--teal)', background: 'var(--teal-bg)', border: '1px solid var(--teal-border)', padding: '2px 9px', borderRadius: 20, textDecoration: 'none' }}>
-                Set firm name →
-              </Link>
-            )}
-          </div>
-          <p style={{ fontSize: 13, color: 'var(--text-secondary)' }}>DPDP Act 2023 &amp; Rules 2025 - compliance overview</p>
-        </div>
-
-        {/* Stats */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))', gap: 12, marginBottom: 20 }}>
-          <div className="stat-card">
-            <div className="stat-label" style={{ fontSize: 13, marginBottom: 8 }}>Compliance score</div>
-            <div style={{ fontSize: 48, fontWeight: 700, color: scoreColor, lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>{score}%</div>
-            <div className="progress-bar" style={{ marginTop: 10 }}>
-              <div className="progress-fill" style={{ width: `${score}%`, background: scoreColor }} />
+          {[
+            { big: `${STANDARD_COUNT}`, small: `obligations tracked (${TOTAL_COUNT} for Significant Data Fiduciaries)` },
+            { big: '₹250 crore', small: 'maximum penalty per instance under Schedule 2' },
+            { big: days !== null ? `${days} days` : '·', small: 'until all substantive obligations commence, 13 May 2027' },
+            { big: '72 hours', small: 'statutory window for detailed breach reports to the Board' },
+          ].map(s => (
+            <div key={s.small} style={{ background: 'var(--bg-surface)', padding: '22px 20px' }}>
+              <div className="tabular" style={{ fontSize: 26, fontWeight: 700, color: 'var(--text-primary)', letterSpacing: '-0.01em', marginBottom: 4 }}>{s.big}</div>
+              <div style={{ fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.5 }}>{s.small}</div>
             </div>
-          </div>
-          <div className="stat-card">
-            <div className="stat-label" style={{ fontSize: 13, marginBottom: 8 }}>Total</div>
-            <div style={{ fontSize: 48, fontWeight: 700, color: 'var(--text-primary)', lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>{complianceStats.total}</div>
-          </div>
-          <div className="stat-card">
-            <div className="stat-label" style={{ fontSize: 13, marginBottom: 8 }}>Completed</div>
-            <div style={{ fontSize: 48, fontWeight: 700, color: 'var(--green)', lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>{complianceStats.done}</div>
-          </div>
-          <div className="stat-card">
-            <div className="stat-label" style={{ fontSize: 13, marginBottom: 8 }}>In progress</div>
-            <div style={{ fontSize: 48, fontWeight: 700, color: 'var(--blue)', lineHeight: 1, fontVariantNumeric: 'tabular-nums' }}>{complianceStats.in_progress}</div>
-          </div>
+          ))}
         </div>
+      </section>
 
-        {/* Alerts */}
-        {overdueRights.length > 0 && (
-          <div className="alert-red" style={{ marginBottom: 12 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <Clock size={13} color="var(--red)" />
-                <span style={{ fontSize: 13, fontWeight: 600, color: '#fca5a5' }}>
-                  {overdueRights.length} rights request{overdueRights.length > 1 ? 's' : ''} open - respond without undue delay
-                </span>
+      {/* What it does */}
+      <section style={{ maxWidth: 1080, margin: '0 auto', padding: '24px 24px 64px' }}>
+        <h2 style={{ fontFamily: 'var(--font-brand)', fontWeight: 700, fontSize: 28, color: 'var(--text-primary)', marginBottom: 8, letterSpacing: '-0.01em' }}>
+          One register, every duty
+        </h2>
+        <p style={{ fontSize: 14.5, color: 'var(--text-secondary)', maxWidth: '60ch', marginBottom: 32 }}>
+          Each obligation carries its exact section and rule citation, penalty tier, and commencement phase, so the register holds up in front of counsel, not just a standup.
+        </p>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 16 }}>
+          {[
+            {
+              icon: ListChecks, title: 'Obligation register',
+              body: `${STANDARD_COUNT} duties from notice and consent through cross-border transfer, each with status, owner, notes, and the provision it comes from.`,
+            },
+            {
+              icon: Timer, title: 'Statutory countdowns',
+              body: 'Live timers to each commencement date from the November 2025 gazette notifications. Phase 2 and Phase 3 deadlines, counted to the hour.',
+            },
+            {
+              icon: ShieldAlert, title: 'Breach clock',
+              body: 'Two-stage Board notification tracking under Rule 7: preliminary without delay, detailed within 72 hours, with the clock visible per incident.',
+            },
+            {
+              icon: Users, title: 'Rights requests',
+              body: 'Log access, correction, erasure, nomination and grievance requests with day-counters, so nothing quietly ages past reasonable.',
+            },
+            {
+              icon: Scale, title: 'SDF assessment',
+              body: 'A six-factor walkthrough of Section 10(1) that flags whether Significant Data Fiduciary designation is a live risk for you.',
+            },
+            {
+              icon: FileText, title: 'Board-ready export',
+              body: 'A typeset compliance report with the executive summary, full register, and incident logs, generated from your live data.',
+            },
+          ].map(f => (
+            <div key={f.title} className="card" style={{ padding: '22px 22px 24px' }}>
+              <div className="icon-tile" style={{ background: 'var(--teal-bg)', border: '1px solid var(--teal-border)', marginBottom: 14 }}>
+                <f.icon size={16} color="var(--teal)" />
               </div>
-              <Link href="/rights" style={{ fontSize: 12, color: '#fca5a5', display: 'flex', alignItems: 'center', gap: 4 }}>
-                View <ArrowRight size={11} />
-              </Link>
+              <h3 style={{ fontSize: 15, fontWeight: 600, color: 'var(--text-primary)', marginBottom: 6 }}>{f.title}</h3>
+              <p style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.6 }}>{f.body}</p>
             </div>
-          </div>
-        )}
-
-        {criticalPending.length > 0 && (
-          <div className="alert-red" style={{ marginBottom: 20 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 12 }}>
-              <AlertTriangle size={13} color="var(--red)" />
-              <span style={{ fontSize: 13, fontWeight: 600, color: '#fca5a5' }}>
-                {criticalPending.length} critical obligation{criticalPending.length > 1 ? 's' : ''} not yet started
-              </span>
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              {criticalPending.slice(0, 4).map(o => (
-                <div key={o.id} style={{ display: 'flex', justifyContent: 'space-between', gap: 12 }}>
-                  <div>
-                    <p style={{ fontSize: 13, color: '#fecaca', fontWeight: 500, marginBottom: 2 }}>{o.title}</p>
-                    <p style={{ fontSize: 11, color: '#f87171' }}>{o.section_reference}</p>
-                  </div>
-                  <span style={{ fontSize: 12, fontWeight: 600, color: '#fca5a5', whiteSpace: 'nowrap' }}>{o.penalty_amount}</span>
-                </div>
-              ))}
-              {criticalPending.length > 4 && (
-                <Link href="/obligations" style={{ fontSize: 12, color: '#f87171' }}>View all {criticalPending.length} →</Link>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* Category breakdown */}
-        <div className="card" style={{ padding: 20 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 18 }}>
-            <TrendingUp size={13} color="var(--amber)" />
-            <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--text-primary)' }}>Compliance by category</span>
-          </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 13 }}>
-            {byCategory.map(([cat, { total, done }]) => {
-              const pct = Math.round((done / total) * 100)
-              return (
-                <div key={cat}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 5 }}>
-                    <span style={{ fontSize: 12, color: 'var(--text-secondary)' }}>{CATEGORY_LABELS[cat] ?? cat}</span>
-                    <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{done}/{total}</span>
-                  </div>
-                  <div className="progress-bar">
-                    <div className="progress-fill" style={{ width: `${pct}%`, background: pct === 100 ? 'var(--green)' : pct > 0 ? 'var(--amber)' : 'var(--border)' }} />
-                  </div>
-                </div>
-              )
-            })}
-          </div>
+          ))}
         </div>
-      </div>
+      </section>
 
-      {/* RIGHT COLUMN */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-
-        {/* Phase rings */}
-        <div className="card" style={{ padding: 18 }}>
-          <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-primary)', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: 16 }}>Phase progress</div>
-          <div style={{ display: 'flex', justifyContent: 'space-around' }}>
-            <PhaseRing done={phases[0].done} total={phases[0].total} label="Phase 2: Consent Manager" color="var(--amber)" targetDate={RULE_COMMENCEMENT.oneYear} />
-            <PhaseRing done={phases[1].done} total={phases[1].total} label="Phase 3: All obligations" color="var(--blue)" targetDate={RULE_COMMENCEMENT.eighteenMonths} />
-            {isSdf && <PhaseRing done={phases[2].done} total={phases[2].total} label="Phase 4: SDF obligations" color="var(--purple)" targetDate={null} />}
-          </div>
-        </div>
-
-        {/* Open rights requests */}
-        <div className="card" style={{ padding: 18 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-            <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-primary)', textTransform: 'uppercase', letterSpacing: '0.07em' }}>Rights requests</div>
-            <Link href="/rights" style={{ fontSize: 11, color: 'var(--teal)', display: 'flex', alignItems: 'center', gap: 3 }}>
-              All <ArrowRight size={10} />
+      {/* The playbook pitch */}
+      <section style={{ borderTop: '1px solid var(--border)', background: 'var(--bg-surface)' }}>
+        <div style={{ maxWidth: 1080, margin: '0 auto', padding: '56px 24px', display: 'flex', gap: 40, alignItems: 'center', flexWrap: 'wrap' }}>
+          <div style={{ flex: '1 1 380px' }}>
+            <h2 style={{ fontFamily: 'var(--font-brand)', fontWeight: 700, fontSize: 26, color: 'var(--text-primary)', marginBottom: 10, letterSpacing: '-0.01em' }}>
+              The homework is included
+            </h2>
+            <p style={{ fontSize: 14.5, color: 'var(--text-secondary)', lineHeight: 1.7, maxWidth: '58ch', marginBottom: 18 }}>
+              Behind the tracker sits a provision-by-provision playbook of the Act and Rules: commencement analysis of the gazette notifications, every penalty in Schedule 2, and honest notes on what has not been prescribed yet. Written as a working reference, not a summary of a summary.
+            </p>
+            <Link href="/about" style={{ fontSize: 13.5, color: 'var(--teal)', textDecoration: 'none', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+              <BookOpen size={15} /> Read the playbook <ArrowRight size={13} />
             </Link>
           </div>
-          {openRights.length === 0 ? (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 0' }}>
-              <CheckCircle2 size={13} color="var(--green)" />
-              <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>No open requests</span>
-            </div>
-          ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              {openRights.map(r => (
-                <div key={r.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                  <div style={{ minWidth: 0, flex: 1 }}>
-                    <p style={{ fontSize: 12, fontWeight: 500, color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.principal_name}</p>
-                    <p style={{ fontSize: 11, color: 'var(--text-muted)' }}>{r.type}</p>
-                  </div>
-                  <span style={{ fontSize: 11, color: r.status === "responded" ? "var(--green)" : "var(--text-muted)" }}>{r.status === "responded" ? "Responded" : `${Math.floor((new Date().getTime() - new Date(r.date_received).getTime()) / 86400000)}d open`}</span>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* Active breaches */}
-        <div className="card" style={{ padding: 18 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-            <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-primary)', textTransform: 'uppercase', letterSpacing: '0.07em' }}>Active breaches</div>
-            <Link href="/breaches" style={{ fontSize: 11, color: 'var(--teal)', display: 'flex', alignItems: 'center', gap: 3 }}>
-              All <ArrowRight size={10} />
-            </Link>
-          </div>
-          {recentBreaches.length === 0 ? (
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '10px 0' }}>
-              <CheckCircle2 size={13} color="var(--green)" />
-              <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>No active breaches</span>
-            </div>
-          ) : (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-              {recentBreaches.map(b => (
-                <div key={b.id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
-                  <div style={{ minWidth: 0, flex: 1 }}>
-                    <p style={{ fontSize: 12, fontWeight: 500, color: 'var(--text-primary)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{b.title}</p>
-                    <p style={{ fontSize: 11, color: 'var(--text-muted)' }}>{b.date_discovered}</p>
-                  </div>
-                  <span style={{ fontSize: 10, color: b.date_notified_board_detailed ? 'var(--green)' : 'var(--red)', whiteSpace: 'nowrap', marginLeft: 8 }}>
-                    {b.date_notified_board_detailed ? 'Notified' : '72h pending'}
-                  </span>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-
-
-        {/* Commencement countdown */}
-        <div className="card" style={{ padding: 18 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
-            <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-primary)', textTransform: 'uppercase', letterSpacing: '0.07em' }}>Next commencement</div>
-            <a href="/commencement" style={{ fontSize: 11, color: 'var(--teal)', display: 'flex', alignItems: 'center', gap: 3, textDecoration: 'none' }}>
-              All <ArrowRight size={10} />
-            </a>
-          </div>
-          {(() => {
-            const now = new Date()
-            const targets = [
-              { date: RULE_COMMENCEMENT.oneYear, label: 'Rule 4', sub: 'Consent Manager registration', color: 'var(--teal)' },
-              { date: RULE_COMMENCEMENT.eighteenMonths, label: 'Rules 3, 5-16, 22-23', sub: 'Substantive obligations', color: 'var(--blue)' },
-            ]
-            const next = targets.find(t => t.date > now)
-            if (!next) return (
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                <CheckCircle2 size={13} color="var(--green)" />
-                <span style={{ fontSize: 12, color: 'var(--green)' }}>All timed rules in force</span>
-              </div>
-            )
-            const { days, hours } = getCountdown(next.date)
-            return (
-              <div>
-                <div style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
-                  <div style={{ textAlign: 'center', background: 'var(--bg-elevated)', borderRadius: 8, padding: '8px 12px', flex: 1 }}>
-                    <div style={{ fontSize: 22, fontWeight: 700, color: next.color, fontVariantNumeric: 'tabular-nums' }}>{days}</div>
-                    <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 2 }}>days</div>
-                  </div>
-                  <div style={{ textAlign: 'center', background: 'var(--bg-elevated)', borderRadius: 8, padding: '8px 12px', flex: 1 }}>
-                    <div style={{ fontSize: 22, fontWeight: 700, color: next.color, fontVariantNumeric: 'tabular-nums' }}>{hours}</div>
-                    <div style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 2 }}>hrs</div>
-                  </div>
-                </div>
-                <p style={{ fontSize: 12, fontWeight: 600, color: next.color, marginBottom: 2 }}>{next.label}</p>
-                <p style={{ fontSize: 11, color: 'var(--text-muted)' }}>{next.sub}</p>
-                <p style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 4 }}>
-                  {next.date.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}
-                </p>
-              </div>
-            )
-          })()}
-        </div>
-
-        {/* Quick actions */}
-        <div className="card" style={{ padding: 18 }}>
-          <div style={{ fontSize: 11, fontWeight: 700, color: 'var(--text-primary)', textTransform: 'uppercase', letterSpacing: '0.07em', marginBottom: 12 }}>Quick actions</div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <div style={{ flex: '1 1 320px', display: 'flex', flexDirection: 'column', gap: 10 }}>
             {[
-              { href: '/obligations', label: 'Update obligation status', icon: CheckCircle2 },
-              { href: '/rights', label: 'Log a rights request', icon: Clock },
-              { href: '/sdf', label: 'Run SDF assessment', icon: Shield },
-              { href: '/audit', label: 'Export compliance report', icon: AlertCircle },
-            ].map(({ href, label, icon: Icon }) => (
-              <Link key={href} href={href} style={{
-                display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px',
-                borderRadius: 8, background: 'var(--bg-elevated)', textDecoration: 'none',
-                transition: 'background 0.15s',
-              }}
-                onMouseEnter={e => (e.currentTarget.style.background = 'var(--bg-hover)')}
-                onMouseLeave={e => (e.currentTarget.style.background = 'var(--bg-elevated)')}
-              >
-                <Icon size={12} color="var(--amber)" />
-                <span style={{ fontSize: 12, color: 'var(--text-secondary)' }}>{label}</span>
-                <ArrowRight size={10} color="var(--text-muted)" style={{ marginLeft: 'auto' }} />
-              </Link>
+              ['Phase 1 · In force', 'Board constitution, definitions', '13 November 2025'],
+              ['Phase 2', 'Consent Manager registration', '13 November 2026'],
+              ['Phase 3', 'All substantive obligations', '13 May 2027'],
+            ].map(([phase, what, date], i) => (
+              <div key={phase} style={{
+                display: 'flex', alignItems: 'center', gap: 14, padding: '12px 16px',
+                background: 'var(--bg-base)', border: '1px solid var(--border)', borderRadius: 6,
+                opacity: i === 0 ? 0.65 : 1,
+              }}>
+                <div style={{ width: 8, height: 8, borderRadius: '50%', background: i === 0 ? 'var(--green)' : 'var(--teal)', flexShrink: 0 }} />
+                <div style={{ flex: 1, minWidth: 0 }}>
+                  <div style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--text-primary)' }}>{phase}</div>
+                  <div style={{ fontSize: 11.5, color: 'var(--text-muted)' }}>{what}</div>
+                </div>
+                <span className="tabular" style={{ fontSize: 12, color: 'var(--text-secondary)', whiteSpace: 'nowrap' }}>{date}</span>
+              </div>
             ))}
           </div>
         </div>
-      </div>
+      </section>
+
+      {/* Footer */}
+      <footer style={{ borderTop: '1px solid var(--border)' }}>
+        <div style={{
+          maxWidth: 1080, margin: '0 auto', padding: '28px 24px',
+          display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap',
+        }}>
+          <p style={{ fontSize: 12, color: 'var(--text-muted)', maxWidth: '58ch', lineHeight: 1.6 }}>
+            Trackr is a compliance working tool, not legal advice. Built by Rishab Ramakrishna. Sources: DPDP Act 2023 (No. 22 of 2023), DPDP Rules 2025 (G.S.R. 846(E)), MeitY Enforcement Notification (G.S.R. 843(E)).
+          </p>
+          <div style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
+            <Link href="/creator" style={{ fontSize: 12.5, color: 'var(--text-secondary)', textDecoration: 'none' }}>About the creator</Link>
+            <Link href="/dashboard" style={{ fontSize: 12.5, color: 'var(--teal)', textDecoration: 'none', fontWeight: 600 }}>Open the tracker →</Link>
+          </div>
+        </div>
+      </footer>
     </div>
   )
 }

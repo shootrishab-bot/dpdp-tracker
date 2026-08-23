@@ -56,6 +56,6 @@ export function createClient(name: string): Client {
 
 export function deleteClientData(clientId: string) {
   if (typeof window === 'undefined') return
-  const keys = ['statuses', 'notes', 'assignees', 'breaches', 'rights', 'org_name', 'is_sdf']
+  const keys = ['statuses', 'notes', 'assignees', 'breaches', 'rights', 'org_name', 'is_sdf', 'score_history', 'activity']
   keys.forEach(k => localStorage.removeItem(clientStorageKey(clientId, k)))
 }

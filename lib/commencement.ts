@@ -133,7 +133,7 @@ export const RULE_GROUP_COLORS: Record<RuleGroup, { accent: string; bg: string; 
   eighteenMonths: {
     accent: 'var(--blue)',
     bg: 'var(--blue-bg)',
-    border: '#0a1a2a',
+    border: 'var(--blue-border)',
     label: '13 May 2027',
   },
   sdfNotification: {

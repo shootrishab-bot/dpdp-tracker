@@ -6,12 +6,12 @@ import {
   RULE_COMMENCEMENT, RULE_GROUP_LABELS, RULE_GROUP_RULE,
   RULE_GROUP_COLORS, OBLIGATION_RULE_GROUP, getCountdown, type RuleGroup,
 } from '@/lib/commencement'
-import { CATEGORY_LABELS, PHASE_LABELS } from '@/lib/obligations-data'
+import { CATEGORY_LABELS } from '@/lib/obligations-data'
 import { useStore } from '@/lib/context'
 import { CheckCircle2, Clock, AlertCircle, ExternalLink } from 'lucide-react'
 
 // ── Flip digit ───────────────────────────────────────────────────────────────
-function FlipDigit({ value }: { value: string }) {
+function FlipDigit({ value, color }: { value: string; color: string }) {
   const [display, setDisplay] = useState(value)
   const [flipping, setFlipping] = useState(false)
   const prev = useRef(value)
@@ -35,13 +35,13 @@ function FlipDigit({ value }: { value: string }) {
       border: '1px solid var(--border-bright)',
       borderRadius: 7,
       display: 'flex', alignItems: 'center', justifyContent: 'center',
-      boxShadow: 'inset 0 2px 6px rgba(0,0,0,0.4), 0 1px 0 rgba(255,255,255,0.04)',
+      boxShadow: 'inset 0 1px 3px rgba(0,0,0,0.12)',
       position: 'relative', overflow: 'hidden',
     }}>
-      <div style={{ position: 'absolute', left: 0, right: 0, top: '50%', height: 1, background: 'rgba(0,0,0,0.5)', zIndex: 2 }} />
+      <div style={{ position: 'absolute', left: 0, right: 0, top: '50%', height: 1, background: 'var(--border)', zIndex: 2 }} />
       <span style={{
         fontSize: 28, fontWeight: 700, fontVariantNumeric: 'tabular-nums',
-        color: 'var(--amber-bright)',
+        color,
         transform: flipping ? 'scaleY(0.4)' : 'scaleY(1)',
         transition: 'transform 0.15s ease-in',
         display: 'block', lineHeight: 1,
@@ -52,7 +52,7 @@ function FlipDigit({ value }: { value: string }) {
   )
 }
 
-function FlipUnit({ value, label }: { value: number; label: string }) {
+function FlipUnit({ value, label, color }: { value: number; label: string; color: string }) {
   // Render 3 digit cards when days >= 100, otherwise 2
   const digits = value >= 100
     ? String(value).split('')
@@ -60,7 +60,7 @@ function FlipUnit({ value, label }: { value: number; label: string }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 5 }}>
       <div style={{ display: 'flex', gap: 2 }}>
-        {digits.map((d, i) => <FlipDigit key={i} value={d} />)}
+        {digits.map((d, i) => <FlipDigit key={i} value={d} color={color} />)}
       </div>
       <span style={{ fontSize: 9, color: 'var(--text-primary)', textTransform: 'uppercase', letterSpacing: '0.08em' }}>
         {label}
@@ -88,6 +88,7 @@ function FlipTimer({ date, color }: { date: Date; color: string }) {
   const [now, setNow] = useState<Date | null>(null)
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- browser-only value; reading it during render would break SSR hydration
     setNow(new Date())
     const t = setInterval(() => setNow(new Date()), 1000)
     return () => clearInterval(t)
@@ -97,13 +98,13 @@ function FlipTimer({ date, color }: { date: Date; color: string }) {
   if (!now) {
     return (
       <div style={{ display: 'flex', alignItems: 'flex-end', gap: 5, opacity: 0 }}>
-        <FlipUnit value={0} label="days" />
+        <FlipUnit value={0} label="days" color={color} />
         <Colon color={color} />
-        <FlipUnit value={0} label="hrs" />
+        <FlipUnit value={0} label="hrs" color={color} />
         <Colon color={color} />
-        <FlipUnit value={0} label="min" />
+        <FlipUnit value={0} label="min" color={color} />
         <Colon color={color} />
-        <FlipUnit value={0} label="sec" />
+        <FlipUnit value={0} label="sec" color={color} />
       </div>
     )
   }
@@ -117,7 +118,7 @@ function FlipTimer({ date, color }: { date: Date; color: string }) {
         <CheckCircle2 size={16} color="var(--green)" />
         <div>
           <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--green)' }}>In force</div>
-          <div style={{ fontSize: 11, color: '#6ee7b7' }}>
+          <div style={{ fontSize: 11, color: 'var(--green)' }}>
             Since {date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
           </div>
         </div>
@@ -127,46 +128,81 @@ function FlipTimer({ date, color }: { date: Date; color: string }) {
 
   return (
     <div style={{ display: 'flex', alignItems: 'flex-end', gap: 5 }}>
-      <FlipUnit value={days} label="days" />
+      <FlipUnit value={days} label="days" color={color} />
       <Colon color={color} />
-      <FlipUnit value={hours} label="hrs" />
+      <FlipUnit value={hours} label="hrs" color={color} />
       <Colon color={color} />
-      <FlipUnit value={minutes} label="min" />
+      <FlipUnit value={minutes} label="min" color={color} />
       <Colon color={color} />
-      <FlipUnit value={seconds} label="sec" />
+      <FlipUnit value={seconds} label="sec" color={color} />
     </div>
   )
 }
 
 // ── Phase summary card (horizontal layout) ────────────────────────────────────
+function PlainCountdown({ date, color }: { date: Date; color: string }) {
+  const [now, setNow] = useState<Date | null>(null)
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- browser-only value; reading it during render would break SSR hydration
+    setNow(new Date())
+    const t = setInterval(() => setNow(new Date()), 60000)
+    return () => clearInterval(t)
+  }, [])
+  if (!now) return <div style={{ height: 34 }} />
+  const { days, hours, minutes, past } = getCountdown(date)
+  if (past) {
+    return (
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <CheckCircle2 size={16} color="var(--green)" />
+        <div>
+          <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--green)' }}>In force</div>
+          <div style={{ fontSize: 11, color: 'var(--green)' }}>
+            Since {date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}
+          </div>
+        </div>
+      </div>
+    )
+  }
+  return (
+    <div className="tabular" style={{ fontSize: 26, fontWeight: 700, color, letterSpacing: '-0.01em' }}>
+      {days}<span style={{ fontSize: 13, fontWeight: 500, color: 'var(--text-muted)' }}>d </span>
+      {hours}<span style={{ fontSize: 13, fontWeight: 500, color: 'var(--text-muted)' }}>h </span>
+      {minutes}<span style={{ fontSize: 13, fontWeight: 500, color: 'var(--text-muted)' }}>m</span>
+    </div>
+  )
+}
+
 function PhaseCard({
-  phaseNum, date, accent, bg, border, title, subtitle, body,
+  phaseNum, date, accent, textAccent, bg, border, title, subtitle, body, flip,
 }: {
-  phaseNum: number; date: Date; accent: string; bg: string; border: string
-  title: string; subtitle: string; body: string
+  phaseNum: number; date: Date; accent: string; textAccent: string; bg: string; border: string
+  title: string; subtitle: string; body: string; flip?: boolean
 }) {
   const { past } = getCountdown(date)
   return (
-    <div style={{ background: bg, border: `1px solid ${border}`, borderRadius: 14, padding: '20px 24px' }}>
+    <div style={{
+      background: bg, border: `1px solid ${border}`, borderRadius: 10,
+      padding: '20px 24px', borderLeft: `3px solid ${accent}`,
+    }}>
       {/* Header row */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
         <div>
-          <span style={{ fontSize: 10, fontWeight: 700, color: accent, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
+          <span style={{ fontSize: 10, fontWeight: 700, color: textAccent, textTransform: 'uppercase', letterSpacing: '0.08em' }}>
             Phase {phaseNum}
           </span>
           <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--text-primary)', marginTop: 2 }}>{title}</div>
-          <div style={{ fontSize: 11, color: accent, marginTop: 2 }}>{subtitle}</div>
+          <div style={{ fontSize: 11, color: textAccent, marginTop: 2 }}>{subtitle}</div>
         </div>
         {past && (
-          <span style={{ fontSize: 11, fontWeight: 600, background: 'rgba(16,185,129,0.15)', color: 'var(--green)', border: '1px solid var(--green-border)', padding: '3px 10px', borderRadius: 20 }}>
+          <span style={{ fontSize: 11, fontWeight: 600, background: 'var(--green-bg)', color: 'var(--green)', border: '1px solid var(--green-border)', padding: '3px 10px', borderRadius: 20 }}>
             ✓ In force
           </span>
         )}
       </div>
       {/* Timer + description side by side */}
       <div style={{ display: 'flex', alignItems: 'flex-start', gap: 28, flexWrap: 'wrap' }}>
-        <div style={{ flexShrink: 0, minWidth: 320 }}>
-          <FlipTimer date={date} color={accent} />
+        <div style={{ flexShrink: 0, minWidth: flip && !past ? 320 : 180 }}>
+          {flip && !past ? <FlipTimer date={date} color={textAccent} /> : <PlainCountdown date={date} color={textAccent} />}
           <div style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 10 }}>
             {date.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}
           </div>
@@ -185,7 +221,6 @@ const GROUPS: RuleGroup[] = ['immediate', 'oneYear', 'eighteenMonths', 'sdfNotif
 export default function CommencementPage() {
   const { statuses, relevantObligations } = useStore()
   const [expanded, setExpanded] = useState<RuleGroup | null>('eighteenMonths')
-  const [highlightId, setHighlightId] = useState<string | null>(null)
   const router = useRouter()
 
   function handleObligationClick(obligationId: string) {
@@ -209,12 +244,13 @@ export default function CommencementPage() {
         </div>
       </div>
 
-      {/* Three phase cards stacked vertically with horizontal layout */}
+      {/* Phase cards: every phase with an upcoming deadline gets a live flip clock */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 32 }}>
         <PhaseCard
           phaseNum={1}
           date={RULE_COMMENCEMENT.immediate}
           accent="var(--green)"
+          textAccent="var(--green)"
           bg="var(--green-bg)"
           border="var(--green-border)"
           title="Board constitution"
@@ -225,8 +261,10 @@ export default function CommencementPage() {
           phaseNum={2}
           date={RULE_COMMENCEMENT.oneYear}
           accent="var(--amber)"
+          textAccent="var(--amber-bright)"
           bg="var(--amber-bg)"
           border="var(--amber-border)"
+          flip
           title="Consent Manager registration"
           subtitle="Act s. 6(9) · Rule 4 · First Schedule"
           body="Registration conditions and ongoing obligations for Consent Managers. Minimum net worth ₹2 crore, Board registration, interoperability certification. Also Act s. 27(1)(d) - Board inquiry powers for Consent Manager registration breaches. Relevant only to organisations seeking to operate as a Consent Manager."
@@ -235,8 +273,10 @@ export default function CommencementPage() {
           phaseNum={3}
           date={RULE_COMMENCEMENT.eighteenMonths}
           accent="var(--blue)"
+          textAccent="var(--blue-bright)"
           bg="var(--blue-bg)"
           border="var(--blue-border)"
+          flip
           title="All substantive obligations"
           subtitle="Act ss. 3-17 · Rules 3, 5-16, 22-23"
           body="Notice, consent, legitimate uses, security safeguards, breach notification, children's data verification, Data Principal rights, cross-border transfer, SDF DPIA and audit, exemptions. This is the deadline that matters for most organisations."
@@ -275,7 +315,7 @@ export default function CommencementPage() {
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
                       <span style={{ fontSize: 13, fontWeight: 600, color: colors.accent }}>{RULE_GROUP_LABELS[group]}</span>
                       {countdown && !countdown.past && (
-                        <span style={{ fontSize: 11, color: colors.accent, background: 'rgba(0,0,0,0.3)', padding: '2px 8px', borderRadius: 20 }}>
+                        <span style={{ fontSize: 11, color: colors.accent, background: 'var(--bg-elevated)', padding: '2px 8px', borderRadius: 20 }}>
                           {countdown.days}d {countdown.hours}h remaining
                         </span>
                       )}
@@ -291,7 +331,7 @@ export default function CommencementPage() {
                 <div style={{ display: 'flex', alignItems: 'center', gap: 14, flexShrink: 0 }}>
                   <div style={{ textAlign: 'right' }}>
                     <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>
-                      <span style={{ color: 'var(--green)' }}>{done}</span> done · <span style={{ color: pending > 0 ? '#fca5a5' : 'var(--text-muted)' }}>{pending}</span> pending
+                      <span style={{ color: 'var(--green)' }}>{done}</span> done · <span style={{ color: pending > 0 ? 'var(--red-bright)' : 'var(--text-muted)' }}>{pending}</span> pending
                     </div>
                     <div style={{ fontSize: 11, color: 'var(--text-muted)' }}>{groupObs.length} obligation{groupObs.length !== 1 ? 's' : ''}</div>
                   </div>
@@ -303,7 +343,7 @@ export default function CommencementPage() {
                 <div style={{ background: 'var(--bg-surface)' }}>
                   {groupObs.map((o, i) => {
                     const status = statuses[o.id] ?? 'pending'
-                    const statusColor = status === 'done' ? 'var(--green)' : status === 'in_progress' ? 'var(--blue)' : status === 'not_applicable' ? 'var(--text-muted)' : '#fca5a5'
+                    const statusColor = status === 'done' ? 'var(--green)' : status === 'in_progress' ? 'var(--blue)' : status === 'not_applicable' ? 'var(--text-muted)' : 'var(--red-bright)'
                     const statusLabel = { done: 'Done', in_progress: 'In progress', pending: 'Pending', not_applicable: 'N/A' }[status]
                     return (
                       <div
@@ -326,7 +366,7 @@ export default function CommencementPage() {
                           <span style={{ fontSize: 11, fontWeight: 600, color: statusColor }}>{statusLabel}</span>
                           <ExternalLink size={11} color="var(--text-muted)" />
                           {countdown && !countdown.past && status === 'pending' && (
-                            <span style={{ fontSize: 10, color: countdown.days < 90 ? '#fca5a5' : 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: 3 }}>
+                            <span style={{ fontSize: 10, color: countdown.days < 90 ? 'var(--red-bright)' : 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: 3 }}>
                               <Clock size={10} />{countdown.days}d
                             </span>
                           )}

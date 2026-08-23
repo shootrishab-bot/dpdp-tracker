@@ -52,10 +52,12 @@ const QUESTIONS = [
   },
 ]
 
+const FACTOR_COLOR = { bg: 'var(--teal-bg)', border: 'var(--teal-border)', text: 'var(--teal-bright)' }
+
 type Answer = 'yes' | 'no' | null
 
 export default function SdfPage() {
-  const { isSdf, setIsSdf } = useStore()
+  const { setIsSdf } = useStore()
   const [answers, setAnswers] = useState<Record<string, Answer>>({})
   const [showResult, setShowResult] = useState(false)
 
@@ -79,7 +81,7 @@ export default function SdfPage() {
   return (
     <div className="page" style={{ maxWidth: 740 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
-        <div style={{ width: 32, height: 32, borderRadius: 8, background: 'var(--amber-bg)', border: '1px solid var(--amber-border)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div style={{ width: 32, height: 32, borderRadius: 999, background: 'var(--amber-bg)', border: '1px solid var(--amber-border)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           <Shield size={16} color="var(--amber)" />
         </div>
         <h1 className="page-title" style={{ margin: 0 }}>SDF Self-Assessment</h1>
@@ -97,10 +99,10 @@ export default function SdfPage() {
 
       {showResult ? (
         <div className="card" style={{ padding: 32, textAlign: 'center' }}>
-          <div style={{ width: 56, height: 56, borderRadius: 16, background: yesCount >= 1 ? 'var(--amber-bg)' : 'var(--green-bg)', border: `1px solid ${yesCount >= 1 ? 'var(--amber-border)' : 'var(--green-border)'}`, display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px' }}>
+          <div style={{ width: 56, height: 56, borderRadius: 999, background: yesCount >= 1 ? 'var(--amber-bg)' : 'var(--green-bg)', border: `1px solid ${yesCount >= 1 ? 'var(--amber-border)' : 'var(--green-border)'}`, display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto 20px' }}>
             <Shield size={28} color={yesCount >= 1 ? 'var(--amber)' : 'var(--green)'} />
           </div>
-          <h2 style={{ fontSize: 20, fontWeight: 700, color: yesCount >= 1 ? 'var(--amber-bright)' : '#6ee7b7', marginBottom: 8 }}>
+          <h2 style={{ fontSize: 20, fontWeight: 700, color: yesCount >= 1 ? 'var(--amber-bright)' : 'var(--green)', marginBottom: 8 }}>
             {yesCount >= 1 ? 'Potential SDF designation risk' : 'Low SDF designation risk'}
           </h2>
           <p style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.7, maxWidth: 500, margin: '0 auto 8px' }}>
@@ -121,42 +123,51 @@ export default function SdfPage() {
       ) : (
         <div>
           <div style={{ fontSize: 12, color: 'var(--text-muted)', marginBottom: 16 }}>
-            Answer each question based on your organisation's current processing activities. Each question corresponds to one of the six statutory factors in Section 10(1).
+            Answer each question based on your organisation&apos;s current processing activities. Each question corresponds to one of the six statutory factors in Section 10(1).
           </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12, marginBottom: 24 }}>
-            {QUESTIONS.map((q, i) => (
-              <div key={q.id} className="card" style={{ padding: 20, borderColor: answers[q.id] ? 'var(--amber-border)' : 'var(--border)' }}>
+            {QUESTIONS.map((q, i) => {
+              const fc = FACTOR_COLOR
+              return (
+              <div key={q.id} className="card" style={{ padding: 20, borderColor: answers[q.id] ? fc.border : 'var(--border)' }}>
                 <div style={{ display: 'flex', gap: 14 }}>
                   <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, flexShrink: 0 }}>
-                    <div style={{ width: 26, height: 26, borderRadius: '50%', background: answers[q.id] ? 'var(--amber-bg)' : 'var(--bg-elevated)', border: `1px solid ${answers[q.id] ? 'var(--amber-border)' : 'var(--border)'}`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, fontWeight: 700, color: answers[q.id] ? 'var(--amber)' : 'var(--text-muted)' }}>
+                    <div style={{ width: 26, height: 26, borderRadius: '50%', background: fc.bg, border: `1px solid ${fc.border}`, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 11, fontWeight: 700, color: fc.text }}>
                       {i + 1}
                     </div>
                     <span style={{ fontSize: 9, color: 'var(--text-muted)', textAlign: 'center', lineHeight: 1.2 }}>{q.factor}</span>
                   </div>
                   <div style={{ flex: 1 }}>
                     <p style={{ fontSize: 13, fontWeight: 500, color: 'var(--text-primary)', marginBottom: 6, lineHeight: 1.6 }}>{q.text}</p>
-                    <p style={{ fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.6, marginBottom: 14 }}>{q.hint}</p>
+                    <p style={{ fontSize: 12, color: 'var(--text-secondary)', lineHeight: 1.6, marginBottom: 14 }}>{q.hint}</p>
                     <div style={{ display: 'flex', gap: 8 }}>
-                      {(['yes', 'no'] as const).map(val => (
-                        <button
-                          key={val}
-                          onClick={() => setAnswers(prev => ({ ...prev, [q.id]: val }))}
-                          style={{
-                            padding: '6px 20px', borderRadius: 8, fontSize: 13, fontWeight: 500, cursor: 'pointer', border: '1px solid',
-                            background: answers[q.id] === val ? (val === 'yes' ? 'var(--amber-bg)' : 'var(--bg-elevated)') : 'var(--bg-elevated)',
-                            color: answers[q.id] === val ? (val === 'yes' ? 'var(--amber-bright)' : 'var(--text-primary)') : 'var(--text-muted)',
-                            borderColor: answers[q.id] === val ? (val === 'yes' ? 'var(--amber)' : 'var(--border-bright)') : 'var(--border)',
-                          }}
-                        >
-                          {val === 'yes' ? 'Yes' : 'No'}
-                        </button>
-                      ))}
+                      {(['yes', 'no'] as const).map(val => {
+                        const selected = answers[q.id] === val
+                        const yesColors = { bg: 'var(--red-bg)', border: 'var(--red)', text: 'var(--red-bright)' }
+                        const noColors = { bg: 'var(--teal-bg)', border: 'var(--teal)', text: 'var(--teal-bright)' }
+                        const sel = val === 'yes' ? yesColors : noColors
+                        return (
+                          <button
+                            key={val}
+                            onClick={() => setAnswers(prev => ({ ...prev, [q.id]: val }))}
+                            style={{
+                              padding: '6px 20px', borderRadius: 8, fontSize: 13, fontWeight: 600, cursor: 'pointer', border: '1px solid',
+                              background: selected ? sel.bg : 'var(--bg-elevated)',
+                              color: selected ? sel.text : 'var(--text-primary)',
+                              borderColor: selected ? sel.border : 'var(--border-bright)',
+                            }}
+                          >
+                            {val === 'yes' ? 'Yes' : 'No'}
+                          </button>
+                        )
+                      })}
                     </div>
                   </div>
                 </div>
               </div>
-            ))}
+              )
+            })}
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
