@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useStore } from '@/lib/context'
 import type { BreachEntry } from '@/lib/store'
 import { Plus, CheckCircle2, X, AlertCircle } from 'lucide-react'
+import { parseMoment } from '@/lib/utils'
 
 const STATUS_LABELS: Record<BreachEntry['status'], string> = {
   discovered: 'Discovered',
@@ -33,10 +34,9 @@ const EMPTY: Omit<BreachEntry, 'id' | 'created_at'> = {
 }
 
 function hoursElapsed(from: string, to: string | null): number | null {
-  if (!to || !from) return null
-  const a = new Date(from).getTime()
-  const b = new Date(to).getTime()
-  if (Number.isNaN(a) || Number.isNaN(b)) return null
+  const a = parseMoment(from)
+  const b = parseMoment(to)
+  if (a === null || b === null) return null
   return (b - a) / 3600000
 }
 

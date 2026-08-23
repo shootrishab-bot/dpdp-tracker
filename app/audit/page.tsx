@@ -1,6 +1,7 @@
 'use client'
 
 import { useStore } from '@/lib/context'
+import { parseMoment, GRIEVANCE_RESPONSE_DAYS } from '@/lib/utils'
 import { CATEGORY_LABELS } from '@/lib/obligations-data'
 import { Download, FileDown, CheckCircle2, Circle, AlertTriangle } from 'lucide-react'
 
@@ -257,10 +258,10 @@ function downloadReportHtml(data: ReturnType<typeof useStore>, labels: Record<st
 // be responded to within a reasonable period not exceeding ninety days. Sections 11,
 // 12 and 14 requests have no prescribed deadline, so they are reported as open
 // rather than overdue.
-const GRIEVANCE_RESPONSE_DAYS = 90
-
 function daysOpen(from: string): number {
-  return Math.floor((new Date().getTime() - new Date(from).getTime()) / 86400000)
+  const ms = parseMoment(from)
+  if (ms === null) return 0
+  return Math.floor((new Date().getTime() - ms) / 86400000)
 }
 
 export default function AuditPage() {

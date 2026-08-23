@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { Bell, AlertTriangle, Users, Timer, CheckCircle2 } from 'lucide-react'
 import { useStore } from '@/lib/context'
 import { RULE_COMMENCEMENT, getCountdown } from '@/lib/commencement'
+import { parseMoment, GRIEVANCE_RESPONSE_DAYS } from '@/lib/utils'
 
 interface Notice {
   id: string
@@ -47,7 +48,8 @@ export default function NotificationFeed() {
     breaches
       .filter(b => b.status !== 'closed' && !b.date_notified_board_detailed)
       .forEach(b => {
-        const awareMs = new Date(b.date_discovered + 'T00:00:00').getTime()
+        const awareMs = parseMoment(b.date_discovered)
+        if (awareMs === null) return
         const hoursLeft = Math.round(72 - (nowMs - awareMs) / 3600000)
         out.push({
           id: `breach-${b.id}`,
@@ -59,18 +61,34 @@ export default function NotificationFeed() {
         })
       })
 
-    // Rights requests aging past a week
+    // Ageing requests. Only a grievance has a prescribed period -- Rule 14(3)'s
+    // reasonable period not exceeding ninety days. Sections 11, 12 and 14 carry
+    // no deadline, so those are surfaced as ageing, never as overdue.
     rights
       .filter(r => r.status !== 'closed' && r.status !== 'responded')
       .forEach(r => {
-        const days = Math.floor((nowMs - new Date(r.date_received + 'T00:00:00').getTime()) / 86400000)
-        if (days >= 7) {
+        const receivedMs = parseMoment(r.date_received)
+        if (receivedMs === null) return
+        const days = Math.floor((nowMs - receivedMs) / 86400000)
+        const isGrievance = r.type === 'grievance'
+        if (isGrievance && days > GRIEVANCE_RESPONSE_DAYS) {
           out.push({
             id: `rights-${r.id}`,
-            severity: days >= 30 ? 'critical' : 'warning',
+            severity: 'critical',
             icon: Users,
-            title: `Rights request open ${days} days`,
+            title: `Grievance open ${days} days - past the Rule 14(3) 90-day maximum`,
             detail: `${r.principal_name} · ${r.type}`,
+            href: '/rights',
+          })
+        } else if (days >= 30) {
+          out.push({
+            id: `rights-${r.id}`,
+            severity: 'info',
+            icon: Users,
+            title: `Request open ${days} days`,
+            detail: isGrievance
+              ? `${r.principal_name} · grievance · ${GRIEVANCE_RESPONSE_DAYS - days} days of the Rule 14(3) period left`
+              : `${r.principal_name} · ${r.type} · no statutory deadline prescribed`,
             href: '/rights',
           })
         }
@@ -81,12 +99,18 @@ export default function NotificationFeed() {
       o => o.penalty_tier === 'critical' && (!statuses[o.id] || statuses[o.id] === 'pending')
     )
     if (critPending.length > 0) {
+      // The critical tier spans two Schedule rows (Rs 200 crore for ss.8(6)/9 and
+      // Rs 250 crore for s.8(5)), so report the highest cap actually outstanding
+      // rather than whichever obligation happens to sort first.
+      const maxCriticalCap = critPending
+        .map(o => o.penalty_amount.replace('Up to ', ''))
+        .sort((a, b) => (parseInt(b.replace(/\D/g, ''), 10) || 0) - (parseInt(a.replace(/\D/g, ''), 10) || 0))[0]
       out.push({
         id: 'crit-pending',
         severity: 'critical',
         icon: AlertTriangle,
         title: `${critPending.length} critical obligation${critPending.length > 1 ? 's' : ''} not started`,
-        detail: `Up to ${critPending[0].penalty_amount.replace('Up to ', '')} exposure per instance`,
+        detail: `Up to ${maxCriticalCap} exposure`,
         href: '/obligations?status=pending',
       })
     }
