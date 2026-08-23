@@ -1,6 +1,7 @@
 'use client'
 
 import Link from 'next/link'
+import Image from 'next/image'
 import { TrackrMark } from '@/components/Sidebar'
 import { OBLIGATIONS } from '@/lib/obligations-data'
 import { RULE_COMMENCEMENT, getCountdown } from '@/lib/commencement'
@@ -54,12 +55,15 @@ export default function LandingPage() {
           <p style={{ fontSize: 17, color: 'var(--text-secondary)', lineHeight: 1.65, maxWidth: '56ch', marginBottom: 28 }}>
             Trackr maps every obligation under the DPDP Act 2023 and Rules 2025 to its statutory deadline, penalty exposure, and current status. Built for the firms and teams that have to be ready by 13 May 2027.
           </p>
-          <div style={{ display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
-            <Link href="/dashboard" className="btn-primary" style={{ textDecoration: 'none', padding: '11px 22px', fontSize: 14, display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-              Explore the live demo <ArrowRight size={15} />
+          <div style={{ display: 'flex', gap: 16, alignItems: 'center', flexWrap: 'wrap' }}>
+            <Link href="/dashboard" className="btn-primary cta-hero" style={{
+              textDecoration: 'none', padding: '16px 32px', fontSize: 17, fontWeight: 700,
+              display: 'inline-flex', alignItems: 'center', gap: 10, borderRadius: 10,
+            }}>
+              Open the live demo <ArrowRight size={19} />
             </Link>
-            <span style={{ fontSize: 12.5, color: 'var(--text-muted)' }}>
-              Pre-loaded with a sample organisation. No signup.
+            <span style={{ fontSize: 13, color: 'var(--text-muted)', lineHeight: 1.5 }}>
+              Pre-loaded with a sample organisation.<br />No signup, nothing to install.
             </span>
           </div>
         </div>
@@ -80,6 +84,72 @@ export default function LandingPage() {
               <div className="tabular" style={{ fontSize: 26, fontWeight: 700, color: 'var(--text-primary)', letterSpacing: '-0.01em', marginBottom: 4 }}>{s.big}</div>
               <div style={{ fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.5 }}>{s.small}</div>
             </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Product screenshots: real captures of the running app, not mockups */}
+      <section style={{ maxWidth: 1080, margin: '0 auto', padding: '8px 24px 64px' }}>
+        <h2 style={{ fontFamily: 'var(--font-brand)', fontWeight: 700, fontSize: 28, color: 'var(--text-primary)', marginBottom: 8, letterSpacing: '-0.01em' }}>
+          A look inside
+        </h2>
+        <p style={{ fontSize: 14.5, color: 'var(--text-secondary)', maxWidth: '60ch', marginBottom: 28 }}>
+          Screens from the live demo, showing the sample organisation part-way through its compliance programme.
+        </p>
+
+        {/* Lead shot */}
+        <figure style={{ margin: 0, marginBottom: 20 }}>
+          <div style={{
+            border: '1px solid var(--border)', borderRadius: 12, overflow: 'hidden',
+            background: 'var(--bg-surface)', boxShadow: 'var(--shadow-pop)',
+          }}>
+            <Image
+              src="/screenshots/dashboard.jpg"
+              alt="Trackr dashboard: a compliance score dial reading 62 percent, a list of critical obligations not yet started with their penalty exposure, the next statutory deadline, and a 90-day score trend chart."
+              width={1504}
+              height={754}
+              priority
+              sizes="(max-width: 1080px) 100vw, 1032px"
+              style={{ width: '100%', height: 'auto', display: 'block' }}
+            />
+          </div>
+          <figcaption style={{ fontSize: 12.5, color: 'var(--text-muted)', marginTop: 10 }}>
+            The dashboard: score, critical gaps, next deadline, and progress over time in one view.
+          </figcaption>
+        </figure>
+
+        {/* Supporting pair */}
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 20 }}>
+          {[
+            {
+              src: '/screenshots/obligations.jpg',
+              alt: 'The obligations register as a dense sortable table, with status dropdowns, category, penalty tier, commencement phase and assigned owner for each of the 29 obligations.',
+              caption: 'The register: every duty with its citation, penalty tier, phase and owner.',
+            },
+            {
+              src: '/screenshots/commencement.jpg',
+              alt: 'Commencement timers page showing Phase 1 already in force and a live flip-clock countdown to the Phase 2 Consent Manager registration deadline on 13 November 2026.',
+              caption: 'Commencement: live countdowns to each statutory deadline.',
+            },
+          ].map(shot => (
+            <figure key={shot.src} style={{ margin: 0 }}>
+              <div style={{
+                border: '1px solid var(--border)', borderRadius: 12, overflow: 'hidden',
+                background: 'var(--bg-surface)', boxShadow: 'var(--shadow-card)',
+              }}>
+                <Image
+                  src={shot.src}
+                  alt={shot.alt}
+                  width={1504}
+                  height={754}
+                  sizes="(max-width: 720px) 100vw, 506px"
+                  style={{ width: '100%', height: 'auto', display: 'block' }}
+                />
+              </div>
+              <figcaption style={{ fontSize: 12.5, color: 'var(--text-muted)', marginTop: 10 }}>
+                {shot.caption}
+              </figcaption>
+            </figure>
           ))}
         </div>
       </section>

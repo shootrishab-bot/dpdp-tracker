@@ -567,3 +567,19 @@ input::placeholder, textarea::placeholder {
 @media (max-width: 560px) {
   .breach-form-grid { grid-template-columns: 1fr !important; }
 }
+
+/* Landing hero CTA: the single most important action on the page */
+.cta-hero {
+  box-shadow: 0 4px 14px color-mix(in srgb, var(--teal) 38%, transparent);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.12s;
+}
+.cta-hero:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 22px color-mix(in srgb, var(--teal) 46%, transparent);
+  opacity: 1;
+}
+.cta-hero:active { transform: translateY(0); }
+
+@media (prefers-reduced-motion: reduce) {
+  .cta-hero, .cta-hero:hover, .cta-hero:active { transition: none; transform: none; }
+}
