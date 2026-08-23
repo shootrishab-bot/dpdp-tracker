@@ -33,8 +33,30 @@ const EMPTY: Omit<BreachEntry, 'id' | 'created_at'> = {
 }
 
 function hoursElapsed(from: string, to: string | null): number | null {
-  if (!to) return null
-  return (new Date(to).getTime() - new Date(from).getTime()) / 3600000
+  if (!to || !from) return null
+  const a = new Date(from).getTime()
+  const b = new Date(to).getTime()
+  if (Number.isNaN(a) || Number.isNaN(b)) return null
+  return (b - a) / 3600000
+}
+
+// Rule 7(2)(b) measures seventy-two hours from the moment of awareness, so both
+// ends of that window are captured to the minute. Entries saved before this was
+// a datetime field hold a plain 'YYYY-MM-DD'; widen them to midnight so they
+// still populate the input instead of silently clearing.
+function toDateTimeLocal(v: string | null): string {
+  if (!v) return ''
+  return /^\d{4}-\d{2}-\d{2}$/.test(v) ? `${v}T00:00` : v
+}
+
+function formatMoment(v: string | null): string | null {
+  if (!v) return null
+  const d = new Date(v)
+  if (Number.isNaN(d.getTime())) return v
+  return d.toLocaleString('en-IN', {
+    day: 'numeric', month: 'short', year: 'numeric',
+    hour: '2-digit', minute: '2-digit', hour12: false,
+  })
 }
 
 export default function BreachesPage() {
@@ -91,7 +113,7 @@ export default function BreachesPage() {
             </div>
             <div>
               <label style={labelStyle}>Date / time became aware *</label>
-              <input type="date" value={form.date_discovered} onChange={e => setForm(p => ({ ...p, date_discovered: e.target.value }))} style={dateStyle} />
+              <input type="datetime-local" value={toDateTimeLocal(form.date_discovered)} onChange={e => setForm(p => ({ ...p, date_discovered: e.target.value }))} style={dateStyle} />
             </div>
             <div>
               <label style={labelStyle}>Data Principals affected (approx.)</label>
@@ -102,8 +124,8 @@ export default function BreachesPage() {
               <input type="date" value={form.date_notified_board_preliminary ?? ''} onChange={e => setForm(p => ({ ...p, date_notified_board_preliminary: e.target.value || null }))} style={dateStyle} />
             </div>
             <div>
-              <label style={labelStyle}>Date detailed report sent to Board (72h)</label>
-              <input type="date" value={form.date_notified_board_detailed ?? ''} onChange={e => setForm(p => ({ ...p, date_notified_board_detailed: e.target.value || null }))} style={dateStyle} />
+              <label style={labelStyle}>Date / time detailed report sent to Board (72h)</label>
+              <input type="datetime-local" value={toDateTimeLocal(form.date_notified_board_detailed)} onChange={e => setForm(p => ({ ...p, date_notified_board_detailed: e.target.value || null }))} style={dateStyle} />
             </div>
             <div>
               <label style={labelStyle}>Date Data Principals notified</label>
@@ -137,6 +159,8 @@ export default function BreachesPage() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           {breaches.map(b => {
             const detailedHours = hoursElapsed(b.date_discovered, b.date_notified_board_detailed)
+            // Rule 7(2)(b): filing within seventy-two hours is compliant, so only a
+            // gap strictly greater than 72h is a miss.
             const detailed72hExceeded = detailedHours !== null && detailedHours > 72
             const detailedPending = !b.date_notified_board_detailed
 
@@ -166,7 +190,7 @@ export default function BreachesPage() {
                   {[
                     {
                       label: 'BECAME AWARE',
-                      value: b.date_discovered || 'Not set',
+                      value: formatMoment(b.date_discovered) ?? 'Not set',
                       color: 'var(--text-secondary)',
                       bg: 'var(--bg-elevated)',
                     },
@@ -179,7 +203,7 @@ export default function BreachesPage() {
                     {
                       label: 'DETAILED TO BOARD (72H)',
                       value: b.date_notified_board_detailed
-                        ? `${b.date_notified_board_detailed}${detailedHours !== null ? ` (${Math.round(detailedHours)}h)` : ''}`
+                        ? `${formatMoment(b.date_notified_board_detailed)}${detailedHours !== null ? ` (${Math.round(detailedHours)}h)` : ''}`
                         : 'Pending - within 72 hours',
                       color: b.date_notified_board_detailed
                         ? (detailed72hExceeded ? 'var(--amber-bright)' : 'var(--green)')

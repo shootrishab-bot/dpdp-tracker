@@ -5,11 +5,17 @@ import { CATEGORY_LABELS } from '@/lib/obligations-data'
 import { ShieldAlert, ShieldCheck, TrendingDown } from 'lucide-react'
 import RiskMatrix from '@/components/RiskMatrix'
 
+// Caps come from the Schedule to the DPDP Act 2023 (see section 33(1)):
+// item 1 - s.8(5) security safeguards, ₹250 crore; items 2-3 - s.8(6) breach
+// intimation and s.9 children, ₹200 crore; item 4 - s.10 SDF obligations,
+// ₹150 crore; item 7 - any other provision, ₹50 crore.
+// The 'low' tier is intentionally absent: the only sub-₹50 crore penalty in the
+// Schedule is item 5 (₹10,000, s.15 duties of a Data Principal), which is not a
+// Data Fiduciary obligation and is not tracked here.
 const TIERS = [
-  { tier: 'critical', label: 'Critical risk', cap: 'Up to ₹250 crore per instance', accent: 'var(--red)', bg: 'var(--red-bg)', border: 'var(--red-border)', text: 'var(--red-bright)' },
-  { tier: 'high', label: 'High risk', cap: 'Up to ₹200 crore per instance', accent: 'var(--amber)', bg: 'var(--amber-bg)', border: 'var(--amber-border)', text: 'var(--amber-bright)' },
-  { tier: 'medium', label: 'Medium risk', cap: 'Up to ₹50 crore per instance', accent: 'var(--amber)', bg: 'var(--amber-bg)', border: 'var(--amber-border)', text: 'var(--amber-bright)' },
-  { tier: 'low', label: 'Low risk', cap: 'Up to ₹10 crore per instance', accent: 'var(--green)', bg: 'var(--green-bg)', border: 'var(--green-border)', text: 'var(--green)' },
+  { tier: 'critical', label: 'Critical risk', cap: 'Up to ₹250 crore', accent: 'var(--red)', bg: 'var(--red-bg)', border: 'var(--red-border)', text: 'var(--red-bright)' },
+  { tier: 'high', label: 'High risk', cap: 'Up to ₹150 crore', accent: 'var(--amber)', bg: 'var(--amber-bg)', border: 'var(--amber-border)', text: 'var(--amber-bright)' },
+  { tier: 'medium', label: 'Medium risk', cap: 'Up to ₹50 crore', accent: 'var(--amber)', bg: 'var(--amber-bg)', border: 'var(--amber-border)', text: 'var(--amber-bright)' },
 ]
 
 export default function RiskPage() {
@@ -25,18 +31,18 @@ export default function RiskPage() {
   return (
     <div className="page">
       <h1 className="page-title">Risk and penalties</h1>
-      <p className="page-sub">Outstanding obligations ranked by penalty exposure under Schedule 1</p>
+      <p className="page-sub">Outstanding obligations ranked by penalty exposure under the Schedule to the DPDP Act 2023</p>
 
       <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 12, marginBottom: 24 }}>
         <div className="stat-card">
           <div className="stat-label">Critical gaps</div>
           <div className="stat-value" style={{ color: 'var(--red)' }}>{pendingByTier[0].obligations.length}</div>
-          <p style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>up to ₹250 crore per instance</p>
+          <p style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>up to ₹250 crore</p>
         </div>
         <div className="stat-card">
           <div className="stat-label">High-risk gaps</div>
           <div className="stat-value" style={{ color: 'var(--amber)' }}>{pendingByTier[1].obligations.length}</div>
-          <p style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>up to ₹200 crore per instance</p>
+          <p style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 4 }}>up to ₹150 crore</p>
         </div>
         <div className="stat-card">
           <div className="stat-label">Mitigated</div>
@@ -90,7 +96,7 @@ export default function RiskPage() {
       <div className="card" style={{ padding: 16, marginTop: 16, display: 'flex', gap: 10, alignItems: 'flex-start' }}>
         <TrendingDown size={13} color="var(--text-muted)" style={{ marginTop: 1, flexShrink: 0 }} />
         <p style={{ fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.6 }}>
-          Figures are statutory maxima per instance under the Second Schedule of the DPDP Act 2023. The Data Protection Board retains discretion in determining final penalties after adjudication.
+          Figures are the statutory maxima set out in the Schedule to the DPDP Act 2023, read with section 33. A penalty is imposed only where the Board determines, on conclusion of an inquiry, that the breach is significant, and the amount is fixed having regard to the seven factors in section 33(2).
         </p>
       </div>
     </div>

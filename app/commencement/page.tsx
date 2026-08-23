@@ -239,7 +239,7 @@ export default function CommencementPage() {
         <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
           <AlertCircle size={14} color="var(--amber)" style={{ flexShrink: 0, marginTop: 1 }} />
           <div style={{ fontSize: 12, color: 'var(--amber-bright)', lineHeight: 1.7 }}>
-            On 13 November 2025, MeitY published two gazette notifications: the DPDP Rules 2025 (G.S.R. 846(E)) and a separate Enforcement Notification (G.S.R. 843(E)) bringing specific DPDP Act 2023 provisions into force under Section 1(2). Phase 1 (Board constitution) is already in force. Phase 2 (Consent Manager registration) commences 13 November 2026. Phase 3 - all substantive Data Fiduciary obligations - commences 13 May 2027.
+            On 13 November 2025, MeitY published the DPDP Rules 2025 (G.S.R. 846(E)) together with a separate notification bringing specific DPDP Act 2023 provisions into force under Section 1(2). Phase 1 (Board constitution) is already in force. Phase 2 (Consent Manager registration) commences 13 November 2026. Phase 3 - all substantive Data Fiduciary obligations - commences 13 May 2027.
           </div>
         </div>
       </div>
@@ -383,7 +383,7 @@ export default function CommencementPage() {
 
       <div className="card" style={{ padding: 16, marginTop: 20 }}>
         <p style={{ fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.7 }}>
-          <strong style={{ color: 'var(--text-secondary)' }}>Sources:</strong> G.S.R. 846(E), Digital Personal Data Protection Rules 2025, MeitY, 13 November 2025 · MeitY Enforcement Notification (GSR 843(E), 13 November 2025) bringing DPDP Act 2023 provisions into force under Section 1(2).
+          <strong style={{ color: 'var(--text-secondary)' }}>Sources:</strong> G.S.R. 846(E), Digital Personal Data Protection Rules 2025, MeitY, 13 November 2025 · MeitY notification of 13 November 2025 bringing DPDP Act 2023 provisions into force under Section 1(2).
         </p>
       </div>
     </div>

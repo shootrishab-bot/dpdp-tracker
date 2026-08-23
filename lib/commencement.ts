@@ -5,25 +5,27 @@
 
 const GAZETTE_DATE = new Date('2025-11-13T00:00:00.000+05:30')
 
-function addMonths(date: Date, months: number): Date {
-  const d = new Date(date)
-  d.setMonth(d.getMonth() + months)
-  return d
-}
+// Three fixed commencement dates, each a calendar offset from the 13 November 2025
+// gazette date and written here as an explicit IST instant so the countdown does not
+// shift with the runtime timezone.
+// Source: Rule 1(2), (3) and (4) of the DPDP Rules 2025 (G.S.R. 846(E)) -- rules 1, 2
+// and 17 to 21 on publication; rule 4 one year later; rules 3, 5 to 16, 22 and 23
+// eighteen months later -- read with the MeitY Enforcement Notification of
+// 13 November 2025, which brought the corresponding Act sections into force.
+// Date on which the statutory position stated across the site was last checked
+// against the Gazette. Update this whenever notifications are re-verified.
+export const LAST_VERIFIED = '24 August 2026'
 
-// Three fixed commencement dates - all derived from the 13 November 2025 gazette date.
-// Source: Rule 1(2), (3), (4) of DPDP Rules 2025 read with the MeitY Enforcement
-// Notification of 13 November 2025 which brought corresponding Act sections into force.
 export const RULE_COMMENCEMENT = {
   // Phase 1 - 13 November 2025 (gazette date)
   // Act sections: 2, 18-26, 38, 44(1) and (3)
   // Rules: 1, 2, 17-21
-  immediate: new Date('2025-11-13T00:00:00.000+05:30'),
+  immediate: GAZETTE_DATE,
 
   // Phase 2 - 13 November 2026 (one year after gazette)
   // Act sections: 6(9), 27(1)(d)
   // Rule: 4
-  oneYear: addMonths(GAZETTE_DATE, 12),
+  oneYear: new Date('2026-11-13T00:00:00.000+05:30'),
 
   // Phase 3 - 13 May 2027 (eighteen months after gazette)
   // Act sections: 3-16, 17 and all remaining provisions
@@ -31,7 +33,7 @@ export const RULE_COMMENCEMENT = {
   // This covers ALL substantive Data Fiduciary obligations - notice, consent,
   // legitimate uses, security safeguards, breach notification, children's data,
   // Data Principal rights, cross-border transfer, SDF obligations, exemptions.
-  eighteenMonths: addMonths(GAZETTE_DATE, 18),
+  eighteenMonths: new Date('2027-05-13T00:00:00.000+05:30'),
 
   // SDF obligations - additionally conditional on Central Government gazette
   // notification designating the organisation as an SDF under Section 10(1).
@@ -40,7 +42,7 @@ export const RULE_COMMENCEMENT = {
 }
 
 export type RuleGroup =
-  | 'immediate'        // Phase 1 - 14 Nov 2025 - Board constitution only, no DF obligations
+  | 'immediate'        // Phase 1 - 13 Nov 2025 - Board constitution only, no DF obligations
   | 'oneYear'          // Phase 2 - 13 Nov 2026 - Consent Manager registration only
   | 'eighteenMonths'   // Phase 3 - 13 May 2027 - All substantive DF obligations
   | 'sdfNotification'  // SDF-specific - additionally requires Section 10(1) designation notification

@@ -2,6 +2,7 @@
 
 import { useState } from 'react'
 import { OBLIGATIONS, CATEGORY_LABELS } from '@/lib/obligations-data'
+import { LAST_VERIFIED } from '@/lib/commencement'
 import {
   LayoutDashboard, ListChecks, Timer, CalendarDays, ShieldAlert,
   Users, AlertTriangle, Shield, FileText, Settings as SettingsIcon,
@@ -50,7 +51,7 @@ function Badge({ type, children }: { type: BadgeType; children: string }) {
 }
 
 function ObCard({ title, ref_, penalty, sdf, children }: {
-  title: string; ref_: string; commencement?: BadgeType; penalty: BadgeType; sdf?: boolean; children: string
+  title: string; ref_: string; commencement?: BadgeType; penalty: BadgeType; sdf?: boolean; children: React.ReactNode
 }) {
   return (
     <div style={{ background: 'var(--bg-surface)', border: '1px solid var(--border)', borderRadius: 14, padding: '14px 18px', marginBottom: 10 }}>
@@ -168,7 +169,7 @@ export default function AboutPage() {
             The notice must: (a) be understandable independently of any other information; (b) give in clear and plain language an itemised description of personal data and the specified purpose; and (c) provide a link to withdraw consent, exercise rights, and complain to the Board. Rule 3(b)-(c).
           </ObCard>
           <ObCard title="Issue transitional notice to existing Data Principals" ref_="Section 5(2) · Rule 3" commencement="18m" penalty="medium">
-            Where a Data Principal consented before Act commencement and processing continues, the Data Fiduciary must as soon as reasonably practicable give notice of: (i) the data and purpose; (ii) how to exercise rights; and (iii) how to complain to the Board. Processing may continue until notice is given and acted upon.
+            Where a Data Principal consented before Act commencement and processing continues, the Data Fiduciary must as soon as reasonably practicable give notice of: (i) the data and purpose; (ii) how to exercise rights; and (iii) how to complain to the Board. Under Section 5(2)(b), processing may continue until and unless the Data Principal withdraws her consent - giving the notice does not itself end that entitlement.
           </ObCard>
           <ObCard title="Give the option to receive notice in Eighth Schedule languages" ref_="Section 5(3)" commencement="18m" penalty="medium">
             The Data Fiduciary must give the Data Principal the option to receive the notice in English or any language in the Eighth Schedule to the Constitution of India.
@@ -195,7 +196,7 @@ export default function AboutPage() {
 
         <Section id="children" eyebrow="Section 9 · Rules 10-12 · Fourth Schedule · Phase 3" title="Children's data obligations">
           <Callout type="red">
-            <strong>Separate ₹200 crore penalty row.</strong> Schedule 2, item 3 imposes up to ₹200 crore specifically for breach of Section 9. This is not subsumed in the general &ldquo;any other provision&rdquo; row.
+            <strong>Separate ₹200 crore penalty row.</strong> The Schedule to the Act, item 3, imposes up to ₹200 crore specifically for breach of Section 9. This is not subsumed in the general &ldquo;any other provision&rdquo; row.
           </Callout>
           <ObCard title="Obtain verifiable parental consent before processing children's personal data" ref_="Section 9(1) · Rule 10 · Rule 11" commencement="18m" penalty="critical">
             Before processing personal data of a child (under 18) or a person with disability with a lawful guardian, the Data Fiduciary must obtain verifiable parental/guardian consent. Rule 10 requires verifying the parent is an identifiable adult by reference to held identity details, voluntarily provided details, or a virtual token from an authorised entity or Digital Locker.
@@ -222,8 +223,8 @@ export default function AboutPage() {
           <ObCard title="Implement reasonable security safeguards to prevent breaches" ref_="Section 8(5) · Rule 6" commencement="18m" penalty="critical">
             Rule 6(1) minimum safeguards: (a) encryption/obfuscation/masking/virtual tokens; (b) access controls; (c) logging and monitoring for detection and investigation; (d) data backups for continuity; (e) log retention for at least one year; (f) contractual processor security clauses; (g) appropriate technical and organisational measures. This carries the highest penalty - up to ₹250 crore.
           </ObCard>
-          <ObCard title="Erase personal data when purpose is fulfilled or consent withdrawn" ref_="Section 8(7), Section 8(8) · Rule 8" commencement="18m" penalty="medium">
-            Erase on consent withdrawal or when purpose is no longer served, whichever is earlier. Rule 8 requires minimum 1-year retention of processing logs. Large e-commerce, gaming, and social media platforms (2 crore+ or 50 lakh+ users) must erase data after 3 years of inactivity under the Third Schedule. 48-hour advance notice to the Data Principal before inactivity-triggered erasure - Rule 8(2).
+          <ObCard title="Erase personal data when purpose is fulfilled or consent withdrawn" ref_="Section 8(7), Section 8(8) · Rule 8 · Third Schedule · Seventh Schedule" commencement="18m" penalty="medium">
+            Erase on consent withdrawal or when the purpose is no longer served, whichever is earlier. Under the Third Schedule, e-commerce entities and social media intermediaries with not less than two crore registered users in India, and online gaming intermediaries with not less than fifty lakh, must erase after three years from the Data Principal’s last approach or the commencement of the Rules, whichever is latest - excluding data kept to enable account access or virtual tokens. At least 48 hours’ advance notice to the Data Principal before that erasure - Rule 8(2). Separately, Rule 8(3) requires every Data Fiduciary to retain personal data, traffic data and logs for a minimum of one year for the Seventh Schedule purposes.
           </ObCard>
           <ObCard title="Publish business contact information of DPO or authorised person" ref_="Section 8(9) · Rule 9" commencement="18m" penalty="medium">
             Must be prominently published on the website or app and included in every response to a Data Principal&apos;s communication for exercise of rights - Rule 9.
@@ -265,7 +266,7 @@ export default function AboutPage() {
 
         <Section id="cross-border" eyebrow="Section 16(1) · Rule 15 · Phase 3 (13 May 2027)" title="Cross-border data transfer">
           <ObCard title="Comply with Central Government restrictions on cross-border transfers" ref_="Section 16(1) · Rule 15" commencement="18m" penalty="medium">
-            Section 16(1) is a restriction power - the Central Government may by notification restrict transfers to specified countries (a blacklist, not a whitelist). Rule 15 additionally requires compliance with requirements the Government may specify by order regarding transfers to foreign States or entities under their control. No restriction notification and no requirements order has been issued as of June 2026. Audit existing cross-border data flows and monitor MeitY notifications.
+            Section 16(1) is a restriction power - the Central Government may by notification restrict transfers to specified countries (a blacklist, not a whitelist). Rule 15 additionally requires compliance with requirements the Government may specify by order regarding transfers to foreign States or entities under their control. No restriction notification under Section 16(1) and no requirements order under Rule 15 had been issued as at {LAST_VERIFIED}. Audit existing cross-border data flows and monitor MeitY notifications.
           </ObCard>
         </Section>
 
@@ -283,7 +284,7 @@ export default function AboutPage() {
             Ongoing due diligence obligation - not a one-time deployment assessment. Must verify that algorithmic software used for hosting, display, storage, transmission or sharing of personal data does not pose a risk to Data Principal rights.
           </ObCard>
           <ObCard title="Ensure notified personal data is not transferred outside India (SDF data localisation)" ref_="Rule 13(4)" commencement="sdf-notif" penalty="high" sdf>
-            Data localisation obligation applicable to categories of data specified by the Government following MeitY committee recommendations. No such order issued as of June 2026.
+            Data localisation obligation applicable to categories of data specified by the Government following the recommendations of a committee constituted under Rule 13(5), which includes officials from MeitY. No such specification had been issued as at {LAST_VERIFIED}.
           </ObCard>
         </Section>
 
@@ -293,7 +294,7 @@ export default function AboutPage() {
           </ObCard>
         </Section>
 
-        <Section id="penalties" eyebrow="Schedule 2 · Section 33" title="Penalty schedule">
+        <Section id="penalties" eyebrow="The Schedule · Section 33" title="Penalty schedule">
           <Callout type="amber">
             All amounts are statutory maxima per instance. The Board determines actual penalties after adjudication considering the Section 33(2) factors: nature, gravity and duration; type of data; repetitiveness; gain or loss avoidance; mitigative action; proportionality; likely impact. Sums credited to the Consolidated Fund of India - Section 34.
           </Callout>
@@ -357,10 +358,10 @@ export default function AboutPage() {
           {[
             { title: 'The Act has been notified - in phases', type: 'green' as const, body: 'The DPDP Act 2023 was brought into force by the MeitY Enforcement Notification of 13 November 2025 using Section 1(2). Phase 3 - all substantive obligations - commences 13 May 2027. This is a preparation tool to achieve compliance before that date.' },
             { title: 'The Data Protection Board has been constituted', type: 'green' as const, body: 'The Board has been constituted with four members in the NCR as of November 2025. However, its adjudicatory powers (other than for Consent Manager breaches) only become operative in Phase 3 (13 May 2027).' },
-            { title: 'No SDF notifications have been issued', type: 'amber' as const, body: 'No organisation has been formally designated as an SDF as of June 2026. The SDF assessment is a preliminary self-assessment only. Consult legal counsel on designation risk.' },
+            { title: 'No SDF notifications have been issued', type: 'amber' as const, body: `No organisation had been formally designated as an SDF as at ${LAST_VERIFIED}. The SDF assessment is a preliminary self-assessment only. Consult legal counsel on designation risk.` },
             { title: 'No cross-border transfer restrictions or orders issued', type: 'amber' as const, body: 'No restriction notification under Section 16(1) and no requirements order under Rule 15 has been issued. Audit cross-border data flows and monitor MeitY notifications.' },
             { title: 'Rights request timelines not yet prescribed', type: 'amber' as const, body: 'The specific response deadline for Sections 11, 12 and 14 rights requests has not been prescribed. The tracker records dates but applies no fabricated deadline. Rule 14(3)\'s 90-day limit applies to Section 13 grievances specifically.' },
-            { title: 'Penalty amounts are statutory maxima', type: 'amber' as const, body: 'All amounts are "up to" figures per Schedule 2 per instance. Actual penalties are determined by the Board after adjudication considering Section 33(2) factors.' },
+            { title: 'Penalty amounts are statutory maxima', type: 'amber' as const, body: 'All amounts are "up to" figures in the Schedule to the Act. A penalty follows only where the Board determines on inquiry that the breach is significant, and the amount is set having regard to the Section 33(2) factors.' },
             { title: 'This tracker is not legal advice', type: 'amber' as const, body: 'An internal compliance reference tool only. For legal advice on your organisation\'s specific obligations or designation risk, consult qualified legal counsel.' },
           ].map(item => (
             <Callout key={item.title} type={item.type}>
@@ -372,7 +373,7 @@ export default function AboutPage() {
             {[
               'Digital Personal Data Protection Act, 2023 (No. 22 of 2023) - Presidential assent 11 August 2023',
               'Digital Personal Data Protection Rules, 2025 - G.S.R. 846(E), MeitY, 13 November 2025',
-              'MeitY Enforcement Notification (GSR 843(E), 13 November 2025) - phased commencement of DPDP Act provisions under Section 1(2)',
+              'MeitY notification of 13 November 2025 - phased commencement of DPDP Act provisions under Section 1(2)',
               'Constitution of India - Eighth Schedule (scheduled languages)',
               'Telecom Regulatory Authority of India Act, 1997 - TDSAT appellate jurisdiction',
             ].map(s => (

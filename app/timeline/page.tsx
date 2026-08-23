@@ -1,7 +1,7 @@
 'use client'
 
 import { useStore } from '@/lib/context'
-import { RULE_COMMENCEMENT, getCountdown } from '@/lib/commencement'
+import { RULE_COMMENCEMENT, getCountdown, LAST_VERIFIED } from '@/lib/commencement'
 import { ChevronRight, Shield, Layers } from 'lucide-react'
 import Link from 'next/link'
 import { useEffect, useState } from 'react'
@@ -38,7 +38,7 @@ const PHASE_INFO = [
     phase: 4,
     label: 'SDF-Specific Obligations',
     rule: 'Act s. 10(2) · Rule 13',
-    body: 'Applies only after the Central Government issues a gazette notification designating the organisation as a Significant Data Fiduciary. No SDF designations issued as of June 2026.',
+    body: `Applies only after the Central Government issues a gazette notification designating the organisation as a Significant Data Fiduciary. No SDF designations had been issued as at ${LAST_VERIFIED}.`,
     date: null,
     accent: 'var(--purple)', bright: 'var(--purple-bright)', bg: 'var(--purple-bg)', border: 'var(--purple-border)',
     priority: 'Conditional',

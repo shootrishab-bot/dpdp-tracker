@@ -72,7 +72,7 @@ export default function LandingPage() {
         }}>
           {[
             { big: `${STANDARD_COUNT}`, small: `obligations tracked (${TOTAL_COUNT} for Significant Data Fiduciaries)` },
-            { big: '₹250 crore', small: 'maximum penalty per instance under Schedule 2' },
+            { big: '₹250 crore', small: 'maximum penalty under the Schedule to the DPDP Act 2023' },
             { big: days !== null ? `${days} days` : '·', small: 'until all substantive obligations commence, 13 May 2027' },
             { big: '72 hours', small: 'statutory window for detailed breach reports to the Board' },
           ].map(s => (
@@ -138,7 +138,7 @@ export default function LandingPage() {
               The homework is included
             </h2>
             <p style={{ fontSize: 14.5, color: 'var(--text-secondary)', lineHeight: 1.7, maxWidth: '58ch', marginBottom: 18 }}>
-              Behind the tracker sits a provision-by-provision playbook of the Act and Rules: commencement analysis of the gazette notifications, every penalty in Schedule 2, and honest notes on what has not been prescribed yet. Written as a working reference, not a summary of a summary.
+              Behind the tracker sits a provision-by-provision playbook of the Act and Rules: commencement analysis of the gazette notifications, every penalty in the Schedule to the Act, and honest notes on what has not been prescribed yet. Written as a working reference, not a summary of a summary.
             </p>
             <Link href="/about" style={{ fontSize: 13.5, color: 'var(--teal)', textDecoration: 'none', fontWeight: 600, display: 'inline-flex', alignItems: 'center', gap: 6 }}>
               <BookOpen size={15} /> Read the playbook <ArrowRight size={13} />
@@ -174,7 +174,7 @@ export default function LandingPage() {
           display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap',
         }}>
           <p style={{ fontSize: 12, color: 'var(--text-muted)', maxWidth: '58ch', lineHeight: 1.6 }}>
-            Trackr is a compliance working tool, not legal advice. Built by Rishab Ramakrishna. Sources: DPDP Act 2023 (No. 22 of 2023), DPDP Rules 2025 (G.S.R. 846(E)), MeitY Enforcement Notification (G.S.R. 843(E)).
+            Trackr is a compliance working tool, not legal advice. Built by Rishab Ramakrishna. Sources: DPDP Act 2023 (No. 22 of 2023), DPDP Rules 2025 (G.S.R. 846(E), 13 November 2025), and the MeitY notification of 13 November 2025 bringing provisions of the Act into force under Section 1(2).
           </p>
           <div style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
             <Link href="/creator" style={{ fontSize: 12.5, color: 'var(--text-secondary)', textDecoration: 'none' }}>About the creator</Link>

@@ -63,7 +63,7 @@ export default function CreatorPage() {
             },
             {
               q: 'What was genuinely hard',
-              a: 'Not the code. The hard part was reading the Act, the Rules, and the Enforcement Notification against each other and committing to one defensible mapping of every obligation to its provision, its commencement phase, and its Schedule 2 penalty tier, including being honest where timelines have simply not been prescribed yet instead of inventing deadlines.',
+              a: 'Not the code. The hard part was reading the Act, the Rules, and the Enforcement Notification against each other and committing to one defensible mapping of every obligation to its provision, its commencement phase, and its penalty tier under the Schedule to the Act, including being honest where timelines have simply not been prescribed yet instead of inventing deadlines.',
             },
             {
               q: 'What v2 changed',

@@ -253,12 +253,28 @@ function downloadReportHtml(data: ReturnType<typeof useStore>, labels: Record<st
   URL.revokeObjectURL(url)
 }
 
+// Rule 14(3) is the only prescribed response period in the Rules: a grievance must
+// be responded to within a reasonable period not exceeding ninety days. Sections 11,
+// 12 and 14 requests have no prescribed deadline, so they are reported as open
+// rather than overdue.
+const GRIEVANCE_RESPONSE_DAYS = 90
+
+function daysOpen(from: string): number {
+  return Math.floor((new Date().getTime() - new Date(from).getTime()) / 86400000)
+}
+
 export default function AuditPage() {
   const store = useStore()
   const { orgName, isSdf, score, complianceStats, relevantObligations, statuses, rights, breaches } = store
 
   const criticalPending = relevantObligations.filter(o => o.penalty_tier === 'critical' && (!statuses[o.id] || statuses[o.id] === 'pending'))
-  const overdueRights = rights.filter(r => r.status !== 'responded' && r.status !== 'closed' && r.date_responded ? new Date(r.date_responded) : new Date() < new Date())
+  const overdueRights = rights.filter(
+    r =>
+      r.type === 'grievance' &&
+      r.status !== 'responded' &&
+      r.status !== 'closed' &&
+      daysOpen(r.date_received) > GRIEVANCE_RESPONSE_DAYS
+  )
   const unreportedBreaches = breaches.filter(b => b.status === 'discovered')
 
   return (
@@ -306,7 +322,7 @@ export default function AuditPage() {
             {overdueRights.length > 0 && (
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12, color: 'var(--text-secondary)' }}>
                 <Circle size={5} color="var(--red)" fill="var(--red)" />
-                {overdueRights.length} rights request{overdueRights.length > 1 ? 's' : ''} past the 7-day deadline
+                {overdueRights.length} grievance{overdueRights.length > 1 ? 's' : ''} open beyond the 90-day maximum in Rule 14(3)
               </div>
             )}
             {unreportedBreaches.length > 0 && (

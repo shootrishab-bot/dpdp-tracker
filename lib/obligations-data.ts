@@ -25,7 +25,7 @@ export const OBLIGATIONS: Omit<Obligation, 'created_at'>[] = [
     id: 'notice-002',
     title: 'Issue transitional notice to existing Data Principals',
     description:
-      'Where a Data Principal gave consent before the Act commenced and the Data Fiduciary continues to process that personal data, the Data Fiduciary must, as soon as reasonably practicable, give a notice informing the Data Principal of: (i) the personal data and purpose for which it has been processed; (ii) how rights under Section 6(4) and Section 13 may be exercised; and (iii) how a complaint may be made to the Board. Until such notice is given and acted upon, the Data Fiduciary may continue processing. This is the transitional notice obligation under Section 5(2).',
+      'Where a Data Principal gave consent before the Act commenced and the Data Fiduciary continues to process that personal data, the Data Fiduciary must, as soon as reasonably practicable, give a notice informing the Data Principal of: (i) the personal data and purpose for which it has been processed; (ii) how rights under Section 6(4) and Section 13 may be exercised; and (iii) how a complaint may be made to the Board. Under Section 5(2)(b) the Data Fiduciary may continue to process the personal data until and unless the Data Principal withdraws her consent - giving the notice does not itself end that entitlement. This is the transitional notice obligation under Section 5(2).',
     section_reference: 'Section 5(2), Rule 3',
     category: 'notice',
     penalty_tier: 'medium',
@@ -187,8 +187,8 @@ export const OBLIGATIONS: Omit<Obligation, 'created_at'>[] = [
     id: 'df-006',
     title: 'Erase personal data when purpose is fulfilled or consent is withdrawn',
     description:
-      'Under Section 8(7), a Data Fiduciary must erase personal data - and cause its Data Processors to erase it - upon the Data Principal withdrawing consent or as soon as it is reasonable to assume the specified purpose is no longer being served, whichever is earlier, unless retention is required by law. Under Section 8(8), the purpose is deemed no longer served if the Data Principal has not approached the Data Fiduciary for the performance of the specified purpose and has not exercised any rights in relation to such processing, for such time period as may be prescribed. Rule 8 specifies retention periods for specific classes (e-commerce entities with 2 crore+ users, online gaming intermediaries with 50 lakh+ users, and social media intermediaries with 2 crore+ users must erase after 3 years of inactivity). Rule 8(3) requires all Data Fiduciaries to retain personal data and processing logs for a minimum of one year from the date of processing.',
-    section_reference: 'Section 8(7), Section 8(8), Rule 8',
+      'Under Section 8(7), a Data Fiduciary must erase personal data - and cause its Data Processors to erase it - upon the Data Principal withdrawing consent or as soon as it is reasonable to assume the specified purpose is no longer being served, whichever is earlier, unless retention is required by law. Under Section 8(8), the purpose is deemed no longer served if the Data Principal has not approached the Data Fiduciary for the performance of the specified purpose and has not exercised any rights in relation to such processing, for such time period as may be prescribed. Rule 8(1) read with the Third Schedule fixes the period for three classes - e-commerce entities and social media intermediaries with not less than two crore registered users in India, and online gaming intermediaries with not less than fifty lakh registered users in India - at three years from the date the Data Principal last approached the Data Fiduciary or the commencement of the Rules, whichever is latest, with account access and virtual-token purposes carved out. Rule 8(2) requires at least forty-eight hours’ advance notice to the Data Principal before that erasure. Rule 8(3) separately requires every Data Fiduciary to retain personal data, associated traffic data and logs for a minimum of one year from the date of processing for the purposes set out in the Seventh Schedule.',
+    section_reference: 'Section 8(7), Section 8(8), Rule 8, Third Schedule, Seventh Schedule',
     category: 'data_fiduciary_duties',
     penalty_tier: 'medium',
     penalty_amount: 'Up to ₹50 crore',
@@ -351,8 +351,8 @@ export const OBLIGATIONS: Omit<Obligation, 'created_at'>[] = [
     id: 'sdf-004',
     title: 'Ensure specified personal data is not transferred outside India (SDF data localisation)',
     description:
-      'Under Rule 13(4), an SDF must take measures to ensure that personal data specified by the Central Government - on the basis of recommendations of a committee constituted by it, which includes officials from MeitY - is processed subject to the restriction that the personal data and the traffic data pertaining to its flow is not transferred outside the territory of India. This is a data localisation obligation that applies only to categories of data notified by the Government following committee recommendations. No such notification has been issued as of the date of the Rules.',
-    section_reference: 'Rule 13(4)',
+      'Under Rule 13(4), an SDF must take measures to ensure that personal data specified by the Central Government - on the basis of the recommendations of a committee constituted by it - is processed subject to the restriction that the personal data and the traffic data pertaining to its flow is not transferred outside the territory of India. Rule 13(5) provides that the committee shall include officials from the Ministry of Electronics and Information Technology and may include officials from other Ministries or Departments. This is a data localisation obligation that applies only to categories of data specified by the Government following those recommendations; no such specification had been issued as at the date the Rules were notified.',
+    section_reference: 'Rule 13(4), Rule 13(5)',
     category: 'sdf_specific',
     penalty_tier: 'high',
     penalty_amount: 'Up to ₹150 crore',

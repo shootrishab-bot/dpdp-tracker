@@ -195,7 +195,7 @@ export default function RightsPage() {
                   </div>
                   <div style={{ background: 'var(--bg-elevated)', borderRadius: 8, padding: '10px 12px' }}>
                     <p style={{ fontSize: 10, color: 'var(--text-muted)', marginBottom: 3, textTransform: 'uppercase', letterSpacing: '0.05em' }}>Days open</p>
-                    <p style={{ fontSize: 12, fontWeight: 600, color: isOpen && days > 30 ? 'var(--amber)' : isOpen && days > 60 ? 'var(--red)' : 'var(--text-secondary)' }}>
+                    <p style={{ fontSize: 12, fontWeight: 600, color: isOpen && days > 60 ? 'var(--red)' : isOpen && days > 30 ? 'var(--amber)' : 'var(--text-secondary)' }}>
                       {isOpen ? `${days} day${days !== 1 ? 's' : ''}` : '-'}
                     </p>
                   </div>
