@@ -1,7 +1,9 @@
-// Gazette notification date: 13 November 2025
-// Source: G.S.R. 846(E), Ministry of Electronics and Information Technology
-// Enforcement Notification: MeitY, 13 November 2025 (separate notification
-// bringing specific provisions of the DPDP Act 2023 into force on phased basis)
+// Gazette notification date: 13 November 2025. Two notifications were published
+// that day by the Ministry of Electronics and Information Technology:
+//   G.S.R. 846(E) - the Digital Personal Data Protection Rules, 2025
+//   G.S.R. 843(E) - appointing, under section 1(2) of the Act, the dates on which
+//                   provisions of the DPDP Act 2023 come into force
+// The two share a phased schedule: publication, one year, eighteen months.
 
 const GAZETTE_DATE = new Date('2025-11-13T00:00:00.000+05:30')
 
@@ -18,7 +20,7 @@ export const LAST_VERIFIED = '24 August 2026'
 
 export const RULE_COMMENCEMENT = {
   // Phase 1 - 13 November 2025 (gazette date)
-  // Act sections: 2, 18-26, 38, 44(1) and (3)
+  // Act sections: 1(2), 2, 18-26, 35, 38-43, 44(1) and (3)
   // Rules: 1, 2, 17-21
   immediate: GAZETTE_DATE,
 
@@ -28,7 +30,9 @@ export const RULE_COMMENCEMENT = {
   oneYear: new Date('2026-11-13T00:00:00.000+05:30'),
 
   // Phase 3 - 13 May 2027 (eighteen months after gazette)
-  // Act sections: 3-16, 17 and all remaining provisions
+  // Act sections: 3-5, 6(1)-(8) and (10), 7-10, 11-17, 27 except (1)(d),
+  // 28-34, 36, 37 and 44(2) -- i.e. every substantive Data Fiduciary duty plus
+  // the whole adjudication and penalty chapter, including section 33.
   // Rules: 3, 5-16, 22-23
   // This covers ALL substantive Data Fiduciary obligations - notice, consent,
   // legitimate uses, security safeguards, breach notification, children's data,
@@ -113,9 +117,9 @@ export const RULE_GROUP_LABELS: Record<RuleGroup, string> = {
 }
 
 export const RULE_GROUP_RULE: Record<RuleGroup, string> = {
-  immediate: 'Act ss. 2, 18-26, 38, 44 · Rules 1, 2, 17-21',
-  oneYear: 'Act s. 6(9) · Rule 4',
-  eighteenMonths: 'Act ss. 3-17 · Rules 3, 5-16, 22-23',
+  immediate: 'Act ss. 1(2), 2, 18-26, 35, 38-43, 44(1) & (3) · Rules 1, 2, 17-21',
+  oneYear: 'Act ss. 6(9), 27(1)(d) · Rule 4',
+  eighteenMonths: 'Act ss. 3-17, 27-34, 36, 37, 44(2) · Rules 3, 5-16, 22-23',
   sdfNotification: 'Act s. 10(1) designation notification',
 }
 

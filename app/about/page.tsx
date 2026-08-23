@@ -142,13 +142,13 @@ export default function AboutPage() {
 
         <Section id="commencement" eyebrow="Rule 1(2), (3), (4) · MeitY Enforcement Notification" title="Commencement dates">
           <Callout type="amber">
-            <strong>Gazette date: 13 November 2025.</strong> MeitY issued both the DPDP Rules 2025 and a separate Enforcement Notification on 13 November 2025, bringing specific Act provisions into force on a phased schedule under Section 1(2). There is no separate pending Act commencement.
+            <strong>Gazette date: 13 November 2025.</strong> MeitY issued two notifications that day: the DPDP Rules 2025 (G.S.R. 846(E)) and G.S.R. 843(E), which appoints under Section 1(2) the dates on which provisions of the Act come into force. Both follow the same phased schedule - publication, one year, eighteen months - so there is no separate pending Act commencement.
           </Callout>
           <div style={{ background: 'var(--bg-surface)', border: '1px solid var(--border)', borderRadius: 14, overflow: 'hidden', marginBottom: 16 }}>
             {[
-              { phase: 'Phase 1 · 13 November 2025', badge: 'immediate' as BadgeType, badge_label: 'Already in force', what: 'Act ss. 2, 18-26, 38, 44(1)&(3) · Rules 1, 2, 17-21', desc: 'Definitions, Board constitution and appointment, salary terms, meetings procedure, amendments to TRAI Act and RTI Act. Board constituted with four members in the NCR. No substantive Data Fiduciary obligations.' },
-              { phase: 'Phase 2 · 13 November 2026', badge: '1yr' as BadgeType, badge_label: '13 Nov 2026', what: 'Act s. 6(9) · Rule 4 · First Schedule', desc: 'Consent Manager registration and obligations only. Board inquiry powers for Consent Manager breaches (Act s. 27(1)(d)).' },
-              { phase: 'Phase 3 · 13 May 2027', badge: '18m' as BadgeType, badge_label: '13 May 2027', what: 'Act ss. 3-17 · Rules 3, 5-16, 22-23', desc: 'All substantive obligations - notice, consent, legitimate uses, security safeguards, breach notification, children\'s data, Data Principal rights, cross-border transfer, SDF obligations, exemptions.' },
+              { phase: 'Phase 1 · 13 November 2025', badge: 'immediate' as BadgeType, badge_label: 'Already in force', what: 'Act ss. 1(2), 2, 18-26, 35, 38-43, 44(1) & (3) · Rules 1, 2, 17-21', desc: 'Commencement power, definitions, Board constitution and appointment, salary terms, meetings procedure, protection of action taken in good faith, bar of jurisdiction, rule-making powers, and the amendments to the TRAI Act and the RTI Act. Board constituted with four members in the NCR. No substantive Data Fiduciary obligations.' },
+              { phase: 'Phase 2 · 13 November 2026', badge: '1yr' as BadgeType, badge_label: '13 Nov 2026', what: 'Act ss. 6(9), 27(1)(d) · Rule 4 · First Schedule', desc: 'Consent Manager registration and obligations only. Board inquiry powers for Consent Manager breaches (Act s. 27(1)(d)).' },
+              { phase: 'Phase 3 · 13 May 2027', badge: '18m' as BadgeType, badge_label: '13 May 2027', what: 'Act ss. 3-17, 27-34, 36, 37, 44(2) · Rules 3, 5-16, 22-23', desc: 'All substantive obligations - notice, consent, legitimate uses, security safeguards, breach notification, children\'s data, Data Principal rights, cross-border transfer, SDF obligations, exemptions - together with the whole adjudication and penalty chapter, including Section 33 and the Schedule.' },
             ].map((row, i) => (
               <div key={i} style={{ padding: '14px 18px', borderBottom: i < 2 ? '1px solid var(--border)' : 'none', display: 'flex', gap: 12, alignItems: 'flex-start' }}>
                 <div style={{ flex: 1 }}>
@@ -295,8 +295,11 @@ export default function AboutPage() {
         </Section>
 
         <Section id="penalties" eyebrow="The Schedule · Section 33" title="Penalty schedule">
+          <Callout type="blue">
+            <strong>The penalty regime is not yet in force.</strong> G.S.R. 843(E) brings Sections 28 to 34 - the whole inquiry, penalty and adjudication chapter, including Section 33 and the Schedule - into force on <strong>13 May 2027</strong>, alongside the substantive obligations they attach to. Until then the Board cannot impose the amounts below. They are the exposure to plan against, not a live liability.
+          </Callout>
           <Callout type="amber">
-            All amounts are statutory maxima per instance. The Board determines actual penalties after adjudication considering the Section 33(2) factors: nature, gravity and duration; type of data; repetitiveness; gain or loss avoidance; mitigative action; proportionality; likely impact. Sums credited to the Consolidated Fund of India - Section 34.
+            All amounts are statutory maxima. The Board determines actual penalties after adjudication considering the Section 33(2) factors: nature, gravity and duration; type of data; repetitiveness; gain or loss avoidance; mitigative action; proportionality; likely impact. Sums credited to the Consolidated Fund of India - Section 34.
           </Callout>
           <div style={{ background: 'var(--bg-surface)', border: '1px solid var(--border)', borderRadius: 14, overflow: 'hidden', marginBottom: 16 }}>
             <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
@@ -373,7 +376,7 @@ export default function AboutPage() {
             {[
               'Digital Personal Data Protection Act, 2023 (No. 22 of 2023) - Presidential assent 11 August 2023',
               'Digital Personal Data Protection Rules, 2025 - G.S.R. 846(E), MeitY, 13 November 2025',
-              'MeitY notification of 13 November 2025 - phased commencement of DPDP Act provisions under Section 1(2)',
+              'G.S.R. 843(E), MeitY, 13 November 2025 - appoints the dates of commencement of DPDP Act provisions under Section 1(2)',
               'Constitution of India - Eighth Schedule (scheduled languages)',
               'Telecom Regulatory Authority of India Act, 1997 - TDSAT appellate jurisdiction',
             ].map(s => (

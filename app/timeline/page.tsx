@@ -10,7 +10,7 @@ const PHASE_INFO = [
   {
     phase: 1,
     label: 'Board constitution',
-    rule: 'Act ss. 2, 18-26, 38, 44 · Rules 1, 2, 17-21',
+    rule: 'Act ss. 1(2), 2, 18-26, 35, 38-43, 44(1) & (3) · Rules 1, 2, 17-21',
     body: 'Definitions, Board establishment and appointment procedures, meetings procedure. No substantive Data Fiduciary obligations apply yet.',
     date: RULE_COMMENCEMENT.immediate,
     accent: 'var(--teal)', bright: 'var(--teal-bright)', bg: 'var(--teal-bg)', border: 'var(--teal-border)',
@@ -19,7 +19,7 @@ const PHASE_INFO = [
   {
     phase: 2,
     label: 'Consent Manager Registration',
-    rule: 'Act s. 6(9) · Rule 4 · First Schedule',
+    rule: 'Act ss. 6(9), 27(1)(d) · Rule 4 · First Schedule',
     body: 'Registration conditions and ongoing obligations for Consent Managers. Minimum net worth ₹2 crore, Board registration, interoperability certification, ongoing reporting obligations.',
     date: RULE_COMMENCEMENT.oneYear,
     accent: 'var(--amber)', bright: 'var(--amber-bright)', bg: 'var(--amber-bg)', border: 'var(--amber-border)',
@@ -28,7 +28,7 @@ const PHASE_INFO = [
   {
     phase: 3,
     label: 'All Substantive Obligations',
-    rule: 'Act ss. 3-17 · Rules 3, 5-16, 22-23',
+    rule: 'Act ss. 3-17, 27-34, 36, 37, 44(2) · Rules 3, 5-16, 22-23',
     body: 'Notice, consent, legitimate uses, security safeguards, breach notification, children\'s data verification, Data Principal rights, cross-border transfer, SDF obligations, exemptions.',
     date: RULE_COMMENCEMENT.eighteenMonths,
     accent: 'var(--blue)', bright: 'var(--blue-bright)', bg: 'var(--blue-bg)', border: 'var(--blue-border)',
@@ -206,7 +206,7 @@ export default function TimelinePage() {
       <div className="card" style={{ padding: 16, marginTop: 16, display: 'flex', gap: 10, alignItems: 'flex-start' }}>
         <Shield size={13} color="var(--text-muted)" style={{ flexShrink: 0, marginTop: 1 }} />
         <p style={{ fontSize: 11, color: 'var(--text-muted)', lineHeight: 1.7 }}>
-          All dates are derived from Gazette notification G.S.R. 846(E), dated 13 November 2025. See the <Link href="/commencement" style={{ color: 'var(--text-secondary)' }}>Commencement</Link> page for live countdowns.
+          All dates are derived from Gazette notifications G.S.R. 843(E) and G.S.R. 846(E), both dated 13 November 2025. See the <Link href="/commencement" style={{ color: 'var(--text-secondary)' }}>Commencement</Link> page for live countdowns.
         </p>
       </div>
     </div>

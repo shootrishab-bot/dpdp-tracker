@@ -244,7 +244,7 @@ export default function LandingPage() {
           display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 16, flexWrap: 'wrap',
         }}>
           <p style={{ fontSize: 12, color: 'var(--text-muted)', maxWidth: '58ch', lineHeight: 1.6 }}>
-            Trackr is a compliance working tool, not legal advice. Built by Rishab Ramakrishna. Sources: DPDP Act 2023 (No. 22 of 2023), DPDP Rules 2025 (G.S.R. 846(E), 13 November 2025), and the MeitY notification of 13 November 2025 bringing provisions of the Act into force under Section 1(2).
+            Trackr is a compliance working tool, not legal advice. Built by Rishab Ramakrishna. Sources: DPDP Act 2023 (No. 22 of 2023), DPDP Rules 2025 (G.S.R. 846(E)), MeitY Commencement Notification (G.S.R. 843(E)), both 13 November 2025.
           </p>
           <div style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
             <Link href="/creator" style={{ fontSize: 12.5, color: 'var(--text-secondary)', textDecoration: 'none' }}>About the creator</Link>

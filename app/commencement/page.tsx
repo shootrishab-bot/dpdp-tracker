@@ -239,7 +239,7 @@ export default function CommencementPage() {
         <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
           <AlertCircle size={14} color="var(--amber)" style={{ flexShrink: 0, marginTop: 1 }} />
           <div style={{ fontSize: 12, color: 'var(--amber-bright)', lineHeight: 1.7 }}>
-            On 13 November 2025, MeitY published the DPDP Rules 2025 (G.S.R. 846(E)) together with a separate notification bringing specific DPDP Act 2023 provisions into force under Section 1(2). Phase 1 (Board constitution) is already in force. Phase 2 (Consent Manager registration) commences 13 November 2026. Phase 3 - all substantive Data Fiduciary obligations - commences 13 May 2027.
+            On 13 November 2025, MeitY published two gazette notifications: the DPDP Rules 2025 (G.S.R. 846(E)) and G.S.R. 843(E), which appoints under Section 1(2) the dates on which provisions of the DPDP Act 2023 come into force. Phase 1 (Board constitution) is already in force. Phase 2 (Consent Manager registration) commences 13 November 2026. Phase 3 - all substantive Data Fiduciary obligations - commences 13 May 2027.
           </div>
         </div>
       </div>
@@ -254,7 +254,7 @@ export default function CommencementPage() {
           bg="var(--green-bg)"
           border="var(--green-border)"
           title="Board constitution"
-          subtitle="Act ss. 2, 18-26, 38, 44 · Rules 1, 2, 17-21"
+          subtitle="Act ss. 1(2), 2, 18-26, 35, 38-43, 44(1) & (3) · Rules 1, 2, 17-21"
           body="Definitions, Board establishment and appointment procedures, salary and service terms, meetings procedure, TRAI Act and RTI Act amendments. Board constituted with four members in NCR. No substantive Data Fiduciary obligations apply yet."
         />
         <PhaseCard
@@ -266,7 +266,7 @@ export default function CommencementPage() {
           border="var(--amber-border)"
           flip
           title="Consent Manager registration"
-          subtitle="Act s. 6(9) · Rule 4 · First Schedule"
+          subtitle="Act ss. 6(9), 27(1)(d) · Rule 4 · First Schedule"
           body="Registration conditions and ongoing obligations for Consent Managers. Minimum net worth ₹2 crore, Board registration, interoperability certification. Also Act s. 27(1)(d) - Board inquiry powers for Consent Manager registration breaches. Relevant only to organisations seeking to operate as a Consent Manager."
         />
         <PhaseCard
@@ -278,7 +278,7 @@ export default function CommencementPage() {
           border="var(--blue-border)"
           flip
           title="All substantive obligations"
-          subtitle="Act ss. 3-17 · Rules 3, 5-16, 22-23"
+          subtitle="Act ss. 3-17, 27-34, 36, 37, 44(2) · Rules 3, 5-16, 22-23"
           body="Notice, consent, legitimate uses, security safeguards, breach notification, children's data verification, Data Principal rights, cross-border transfer, SDF DPIA and audit, exemptions. This is the deadline that matters for most organisations."
         />
       </div>
@@ -383,7 +383,7 @@ export default function CommencementPage() {
 
       <div className="card" style={{ padding: 16, marginTop: 20 }}>
         <p style={{ fontSize: 12, color: 'var(--text-muted)', lineHeight: 1.7 }}>
-          <strong style={{ color: 'var(--text-secondary)' }}>Sources:</strong> G.S.R. 846(E), Digital Personal Data Protection Rules 2025, MeitY, 13 November 2025 · MeitY notification of 13 November 2025 bringing DPDP Act 2023 provisions into force under Section 1(2).
+          <strong style={{ color: 'var(--text-secondary)' }}>Sources:</strong> G.S.R. 846(E), Digital Personal Data Protection Rules 2025, MeitY, 13 November 2025 · G.S.R. 843(E), MeitY, 13 November 2025, appointing dates of commencement of DPDP Act 2023 provisions under Section 1(2).
         </p>
       </div>
     </div>
